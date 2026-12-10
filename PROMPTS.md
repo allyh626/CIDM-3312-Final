@@ -28,6 +28,28 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — PRD Written for Cat Finder
+
+### Prompts
+1. `/to-prd`
+2. thank you,yes.  can you log that next prompt in prompts.md please
+
+### Summary
+- **Outcome:** `prd/cat-finder.md` was written from all three design sessions and the county API research, with no new interview. It has:
+  - a problem statement and a solution
+  - 66 user stories, grouped by area: accounts, search, photos, cat detail, saving and collections, notes, automatic checks, saved-cat browsing, errors, API and the county disclaimer
+  - implementation decisions (stack, feed client and cache, field mapping, models, save and check behaviour, pages, API)
+  - out of scope and further notes
+- **Deviations:** None. The user approved committing and pushing the PRD.
+- **Sideways:**
+  - The interviews never covered a few details, so the PRD filled them in and lists them under Further Notes to confirm during planning:
+    - The saved-cat status filter shows all cats by default.
+    - Saved cats sort by date saved by default.
+    - Saved cats show 10 per page.
+    - "Sign in to save" returns to the same cat.
+    - The API has an optional single-cat read.
+  - The first draft stated the status-filter default as decided and also called it undecided; this was caught and fixed before the PRD was shown.
+
 ## 2026-12-10 — Grill Me Session for Cat Finder Design
 
 ### Prompts
