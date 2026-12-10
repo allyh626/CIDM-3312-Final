@@ -28,6 +28,39 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Script Written for New API Provider
+
+### Prompts
+1. okay if you could prototype the ui for the website
+2. `/grill-me` please write a short console python script that makes a real request to the chosen provider, the script should verify the api can be accessed befoe building the project. The script must accept user input, make a meaningful request to the external api, use credentials if the provider requires them, display selected results clearly in the console, and handle unsuccessful requests and empty results with useful messages. The script belongs to a future django project that will use uv
+3. yes i like option one
+4. i like option one
+5. i like option two
+6. i like the second one
+7. i like option two with a useful message in plain language
+8. i like the third optiion
+9. yes you can write the script
+10. okay i ran it in the powershell and it worked fine
+11. can you update prompts.md and commit and push to github with the message script written for new api provider, with the proper capitalization
+
+### Summary
+- **Outcome:**
+  - **UI prototype.** A clickable four-screen design canvas (a claude.ai artifact, not in the repo), using real cats from the county data with drawn placeholder photos: Search with working filters, Cat detail with a collection picker and note, My collections with status and sort filters, and Sign in with an error message. "Cat Finder" is a placeholder site name.
+  - **Grill-me decisions:**
+    - Project setup: a uv project now, with the script in `scripts/check_api.py`.
+    - Input: age group, sex and coat, asked one at a time.
+    - Credentials: an optional `SOCRATA_APP_TOKEN` from the environment or `.env`.
+    - Output: one block per cat with the rewritten photo link and the listing link, at most 10 shown.
+    - Errors: plain-language messages, exit code 0 on success (including no matches) and 1 on failure.
+    - Code: one file of functions without `input()` or `print()`, so they can move into Django later.
+  - **Script.** `pyproject.toml`, `scripts/check_api.py` and `.env.example` were added. The script was run against the live API for a normal search, a typo, an empty result, a bad token and no network, and each gave the right message and exit code. The user also ran it in PowerShell successfully.
+- **Deviations:** None; every grill-me answer followed the recommendation. Option 2 for errors was chosen with an emphasis on plain-language messages.
+- **Sideways:**
+  - The first prototype estimate cut off the Search and Cat detail screens, so their heights were raised in a second publish.
+  - `uv init` added this repo as a member of the parent `CIDM3312` uv workspace, so `uv.lock` and the virtual environment live outside the repo and the parent `pyproject.toml` gained a member line. Left as-is to match the other course projects.
+  - The first script run printed "1 cat match" and "Domestic Sh"; both were fixed and re-run.
+  - The prototype footer shortens the required county disclaimer with "…"; the full wording is still needed before the site is built.
+
 ## 2026-12-10 — API Provider Changed to Montgomery County, MD Open Data
 
 ### Prompts
