@@ -1,0 +1,73 @@
+# PROMPTS.md — AI Usage Log
+
+This file is the record of AI use on this codebase. At the end of every
+agent session, direct the agent to write the session log with this prompt:
+
+> Append a session log to PROMPTS.md at the repo root, under today's date,
+> newest entry at the top. Record every prompt I gave you this session, in
+> order, including any corrections. End the entry with a short summary:
+> the outcome, any places where I deviated from a recommended answer or
+> asked follow-up questions, and anything that went sideways.
+
+Two rules:
+
+- Entries are added only by that prompt, never unprompted.
+- New entries go at the top. Never rewrite or delete an old entry — the
+  log is part of your work, and an honest log of a session that went
+  sideways is worth more than a tidy one.
+
+Each entry has this shape:
+
+    ## YYYY-MM-DD — <one-line summary>
+
+    ### Prompts
+    1. ...
+
+    ### Summary
+    - **Outcome:** what was built and what was kept
+    - **Deviations:** recommendations overridden, follow-up questions asked
+    - **Sideways:** failures, wrong turns, and how they were caught
+
+## 2026-12-10 — Grill Me and Research Session for API Provider
+
+### Prompts
+1. `/grill-me` I would like to create an application allowing a user to search for adoptable cats in a specific area that users will be able to find cats up for adoption through an external API provider with free access sufficient to demonstrate data in such a project. Users should be able to save items (cats) to different lists and enable collections to be made for different spots to save animals as well as the ability to browse saved pets.A user must be signed in to view their saved data. A user can search and browse for adoptable cats without signing into the website. The application will provide its own api allowing listing, creating, updating, and deleting saved entries. Users can also make notes on saved adoption listings. Each adoption listing will have a link to the adoption facility holding the animal. Unsuccessful requests are responded to with a useful message explaining the issue to the user in plain language.
+2. i think i will go with option one but havent officially decided yet, after the interview i will invoke the research skill to finalize my decision. do i need to decide now?
+3. yes lists and collections are the same thing, a user can create many named collections to save cats to, if the user does not create collections the animal will be saved by default to a "Saved Cats" collection
+4. i like option two
+5. i like option three with useful messages why a request wasnt fully processed if it is unsuccessful
+6. a user should search by zip code and a distance option
+7. i like the "sign in to save cats" option
+8. i like the third option *(correction: clarified which "sign in to save cats" option was meant)*
+9. i like option one
+10. yes i like the third option
+11. option two
+12. session login only
+13. yes i know my instructor would need to be able to use the api as well
+14. option three is fine
+15. park it for research and keep going
+16. i like the second option
+17. i like the first option
+18. option one
+19. i like option two
+20. option one
+21. i like the second option with the two default
+22. yes the same tech stack as my gamewish application
+23. `/research` the above checklist to determind if rescuegroups is an efficient api to use for this application
+24. i like your reccomendation
+25. yes can you run a research pass on the free tiers please
+26. if i choose option one will i need to input card details for usage of the api?
+27. okay those choices are fine
+28. if you could append to prompts.md the contents of this session and title it grill me and research session for api provider
+29. with capitalization of course
+
+### Summary
+- **Outcome:** No application code was written. A 22-question grill-me interview produced a full design for a cat-adoption search app: Django + DRF with the GameWish stack, search by ZIP code and distance, named collections with "Saved Cats" as a view of every saved cat, one note per cat with an edited date, snapshot saves with refresh, full CRUD API for saved cats and collections with session login only, plain-language error messages, a ~10-minute search cache, and public deployment. Two research files were written (not committed): `docs/research/rescuegroups-api.md` (RescueGroups v5 confirmed as the provider; Petfinder's API shut down after 2025-12-02) and `docs/research/free-postgres-hosting.md` (Render free web service + Neon Free Postgres chosen).
+- **Deviations:** Chose a deployed public site over the recommended local-ready build with a sample-data mode (sample data dropped). Chose an optional collection picker on Save over the recommended one-click save. Chose blocking duplicate saves with a message over the recommended hiding the picker for saved cats. Chose sort and status filters on saved cats over the recommended simpler list. Every other answer followed the recommendation. Follow-up questions: whether the provider had to be decided before research (deferred to research); a research pass on free database tiers; whether any service needs card details (Neon and RescueGroups don't; Render may ask for a $1 reversed verification charge, unconfirmed).
+- **Sideways:**
+  - The answer "sign in to save cats" matched two options, so I asked which was meant (option 3).
+  - "My instructor would need to be able to use the api" reopened the hosting question and led to deployment.
+  - Research overturned two earlier decisions. RescueGroups' terms require refreshing cached data at least weekly, which broke the refresh-only-on-request design (Question 4); it now adds a refresh on page view for snapshots over 7 days old and a daily GitHub Actions call. My from-memory hosting claims were also wrong or out of date: PythonAnywhere's free tier can't reach the API and lacks Python 3.14, Render free Postgres can't last 3 months, and Render no longer uses the "Starter" name.
+  - Research also found that GitHub disables scheduled workflows after 60 days without repository activity (handled with a README note and a calendar reminder).
+  - Petfinder's shutdown wording was confirmed only through search-index text, because its pages blocked direct fetching.
+  - Several API behaviors stay unconfirmed until a key is issued.
