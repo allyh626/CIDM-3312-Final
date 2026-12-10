@@ -28,6 +28,20 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — API Provider Changed to Montgomery County, MD Open Data
+
+### Prompts
+1. can you research the montgomery county md api for the usage of thsi project
+2. i would like to use this api instead, instead of searching by zipcode i would like to be able to search by age, breed, etc. and if you could note that i would have to change the link for the phots to display correctly
+3. yes if you could update prompts.md with this decision and then commit and push the changes to github noting the api provider was changed due to wait on key assignment
+
+### Summary
+- **Outcome:** No application code was written. A background research agent wrote `docs/research/montgomery-county-api.md`, covering the Montgomery County, MD "Adoptable Pets" Socrata dataset (`e54u-qx42`): free, no key, public domain, refreshed every two hours, 46 cats on 2026-12-10. **Decision: the app's provider changes from RescueGroups v5 to the Montgomery County dataset, because the RescueGroups API key had still not been issued.** ZIP code + distance search is dropped, because every cat is at one shelter (MCASAC, Derwood, MD). Search now filters by age, breed (coat length), sex, size, color and name, applied in the app over a cached list. A note was added that the stored photo links (`http://www.petharbor.com/...`) return 404 and must be rewritten to `https://petharbor.com/...` to display.
+- **Deviations:** Chose this dataset over waiting for a RescueGroups key, which the earlier research had recommended. Replaced the earlier ZIP + distance decision (Question 6 of the grill-me session) with attribute filters.
+- **Sideways:**
+  - Research found more limits: the data has no per-cat listing link, so the app must build a 24Petconnect URL whose pattern is undocumented; photos turn into a placeholder once a cat leaves; the portal terms require a fixed disclaimer on the site; and whether PetHarbor allows hotlinking its photos is unconfirmed.
+  - The user stories from the grill-me session still describe ZIP search and need updating before planning.
+
 ## 2026-12-10 — Grill Me and Research Session for API Provider
 
 ### Prompts
