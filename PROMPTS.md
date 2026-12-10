@@ -28,6 +28,37 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Implementation Plan Written for Cat Finder
+
+### Prompts
+1. `/prd-to-plan` use the prd created in the previous session
+2. could you combine steps 10 and 11
+3. could you also combine steps three and four
+4. okay if you could now update prompts.md with this session and then commit and push the saved plan to github
+
+### Summary
+- **Outcome:** `plans/cat-finder.md` was written from `prd/cat-finder.md`. Its header records the durable decisions: the `config` project with the `accounts` and `cats` apps, URL paths, the `Cat`, `SavedCat` and `Collection` models, the feed cache, session auth and paging. The plan has 9 vertical-slice phases:
+  1. Project skeleton and public Search
+  2. Search filters, sorting and paging
+  3. Cat detail page and accounts
+  4. Saving a cat and its note
+  5. Collections
+  6. Automatic status checks
+  7. Saved-cat browsing controls
+  8. Public cat API
+  9. Saved-cat and collection API, and deployment
+- **Deviations:**
+  - The first proposal had 11 phases. The user merged the saved-cat API with deployment (old 10 and 11), then the cat detail page with accounts (old 3 and 4).
+  - The user didn't answer the questions about the PRD's open items, so the recommended defaults were recorded in the plan header:
+    - The saved-cat status filter shows all cats by default.
+    - Saved cats sort by Date saved (newest, the default), Date saved (oldest), Name A–Z, or Arrived at shelter (newest).
+    - Saved cats show 10 per page.
+    - "Sign in to save" returns to the same cat.
+    - The API has a single-cat read.
+- **Sideways:**
+  - The PRD didn't fix URL paths, so I chose them (for example `/my-collections/` and `/saved-cats/<pk>/`) and listed them in the plan header for the user to change if needed.
+  - No Django code exists yet, so Phase 1 also has to create the project.
+
 ## 2026-12-10 — PRD Written for Cat Finder
 
 ### Prompts
