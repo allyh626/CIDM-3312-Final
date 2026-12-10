@@ -28,6 +28,41 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Grill Me Session for Cat Finder Design
+
+### Prompts
+1. `/grill-me` the cat finder application will have the same tech stack as the gamewish application, and users should be able to search for adoptable cats at the chosen shelter by different search criteria, they will be able to save cats to collections and add notes about saved cats, there will be images of the available cats
+2. 1
+3. i like the first option
+4. i like option one
+5. i like option three
+6. i like option one
+7. i like thie first option
+8. i like option one
+9. i like option one
+10. yes option two
+11. i like 2
+12. update prompts.md and commit and push to github
+
+### Summary
+- **Outcome:** No application code was written. Before asking anything, I read the GameWish project (`../project-two-building-with-apis`: `CLAUDE.md`, `pyproject.toml`, models, settings), the county API research and `scripts/check_api.py`, so settled decisions were not asked again. A 10-question interview decided:
+  1. **Database:** SQLite locally, Neon Postgres when deployed, chosen by `DATABASE_URL` in `.env`.
+  2. **Cat list:** the full list is fetched in one request and kept in Django's cache for 10 minutes, then filtered in Python.
+  3. **Search filters:** age group, sex, coat, color family (Orange, Black, Gray/Blue, Brown/Tabby, White, Calico/Tortie, Point, Other; a cat can be in several) and a name box. Size is dropped.
+  4. **Photos:** hotlinked to `https://petharbor.com/...` with a local fallback. Saved cats that are gone show the app's own "Adopted or no longer listed" image. No image files are stored.
+  5. **Results:** sort by Newest arrivals (default), Longest at shelter, Youngest or Oldest (unknown ages last). 12 per page. Filters, sort and page live in the query string, and invalid values are ignored.
+  6. **Cat detail:** a public page read from the cache, with a "View at shelter" 24Petconnect link while the cat is listed, a shelter box with the How-to-Adopt link, and Save for signed-in users. A cat that isn't listed gets a plain message.
+  7. **Saved cats stay current automatically:** they are checked against the cached list whenever My collections or a saved cat's page opens. The status flips between Available and No longer listed, a "last checked" time is stored, and the stored snapshot is used when the API is down.
+  8. **Models:** a shared `Cat` (snapshot and status) plus a per-user `SavedCat` (note, note-edited date, date saved), with `Collection` linked to `SavedCat` through a many-to-many relationship, mirroring GameWish.
+  9. **API:** `/api/saved-cats/` and `/api/collections/` need login and are scoped to the user. A public, read-only `/api/cats/` has the same filters as Search. Saving through the API takes an `animal_id`.
+  10. **Outages:** no backup list. A failed fetch shows a plain-language message on Search.
+  - Recorded without asking because they follow GameWish's patterns or the county's terms: removing a saved cat asks for confirmation, deleting a collection keeps its cats, the full county disclaimer goes in the footer, and county or shelter logos are never used.
+- **Deviations:** None; every answer followed the recommendation. No follow-up questions were asked.
+- **Sideways:**
+  - "Same tech stack as GameWish" conflicted with the earlier deployment decision: GameWish uses SQLite, but Render's free disk is wiped on restart. Question 1 resolved it.
+  - The request says "add notes", but the earlier decision of one note per saved cat was kept without being re-asked.
+  - The user stories from the first grill-me session still describe ZIP code search and need updating when the PRD is written.
+
 ## 2026-12-10 — Script Written for New API Provider
 
 ### Prompts
