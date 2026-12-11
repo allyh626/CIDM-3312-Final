@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
     "accounts",
     "cats",
 ]
@@ -146,6 +147,14 @@ LOGGING = {
 
 
 # Sign-in and sign-out use Django's built-in views.
+# The JSON API under /api/. Session sign-in only (no tokens), with the CSRF header on writes.
+# Each view sets its own permissions and paging: the cat search is public, 24 per page.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "EXCEPTION_HANDLER": "cats.api.exception_handler",
+}
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "cats:search"
 LOGOUT_REDIRECT_URL = "cats:search"

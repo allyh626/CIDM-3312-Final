@@ -256,12 +256,12 @@ Add Django REST Framework. `/api/cats/` is public and read-only, with the same f
 
 ### Acceptance criteria
 
-- [ ] `/api/cats/` works without signing in and supports every Search filter, sort and page.
-- [ ] Results match the Search page for the same query.
-- [ ] Each result includes `animal_id`.
-- [ ] `/api/cats/<animal_id>/` returns the cat, or a 404 when it isn't listed.
-- [ ] A feed failure gives a 503 with a readable `detail`.
-- [ ] Write methods are rejected.
+- [x] `/api/cats/` works without signing in and supports every Search filter, sort and page.
+- [x] Results match the Search page for the same query.
+- [x] Each result includes `animal_id`.
+- [x] `/api/cats/<animal_id>/` returns the cat, or a 404 when it isn't listed.
+- [x] A feed failure gives a 503 with a readable `detail`.
+- [x] Write methods are rejected.
 
 ---
 

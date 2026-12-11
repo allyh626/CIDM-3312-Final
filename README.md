@@ -44,6 +44,16 @@ uv run tailwindcss -i tailwind/source.css -o assets/css/site.css --minify
 `tailwind/daisyui.mjs` and `tailwind/daisyui-theme.mjs` are the daisyUI 5.8.3
 release bundles.
 
+## JSON API
+
+The browsable API starts at `/api/`.
+
+- `GET /api/cats/` is public and read-only. It takes the same query parameters as the
+  Search page (`age`, `sex`, `coat`, `color`, `name`, `sort`, `page`) and returns 24 cats
+  per page, each with its `animal_id`.
+- `GET /api/cats/<animal_id>/` returns one listed cat, or a 404 when it isn't listed.
+- When the county feed is down, both return a 503 with a plain-language `detail`.
+
 ## Tests and linting
 
 ```

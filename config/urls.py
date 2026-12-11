@@ -6,6 +6,7 @@ from accounts.views import SignOutView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/", include("cats.api_urls")),
     path("accounts/", include("accounts.urls")),
     # Only Django's sign-in and sign-out views (un-namespaced): password reset is out of scope.
     path("accounts/login/", auth_views.LoginView.as_view(), name="login"),

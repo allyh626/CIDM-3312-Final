@@ -28,6 +28,29 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 8 Implemented: Public Cat API
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase eight`
+2. yes that is good
+3. ye spass it
+4. yes yo can move onto the next behavior
+5. yes pass it
+6. yes go onto the next tdd phase
+7. yes you can make it pass
+8. yes continue
+9. what is the official name of my external api
+10. yes i have verified this, update prompts, commit, and push.
+
+### Summary
+- **Outcome:** Django REST Framework was added with session authentication and a shared API error handler. `/api/cats/` is a public, read-only search: it uses the same `parse_query` and `search_cats` functions as the Search page, so filters, sorts and invalid-value handling match. It shows 24 per page, and a page that is out of range or not a number clamps to a valid one. Each result has `animal_id` and every mapped field. `/api/cats/<animal_id>/` returns one cat (case ignored) or a 404 with the detail page's "no longer listed" sentence. A feed failure on either endpoint is a 503 with the same plain-language `detail` as the pages. Write methods get a 405, and the browsable API root at `/api/` is public. Three behaviors were built test-first (the API matches Search, single cat or readable 404, 503 on feed failure), followed by 11 regular tests. The full suite is 303 tests, and ruff passes. A curl check against the real feed (44 cats) matched the API's IDs to the Search page's for two queries. The README gained a JSON API section.
+- **Deviations:** None. Every proposed behavior and test was approved as written. Follow-up question: the official name of the external API (Montgomery County, MD "Adoptable Pets" dataset `e54u-qx42`, read through SODA 2.1). Decisions made without asking: the API shows the age and sex as labels (`age`, `sex`) next to the raw `age_months` and `sex_code`; the API root was made public so a signed-out visitor can browse to the cat search.
+- **Sideways:**
+  - DRF's default lookup can't work on a plain list, so the single-cat test first needed a placeholder `get_object` to fail on an assertion rather than an error.
+  - The feed-failure test needed `raise_request_exception = False` so it saw the 500 a real client would get, not a re-raised exception.
+  - The first full run showed the API root still required sign-in (the project default); it now uses its own public root view.
+  - The code review found that the browsable API reads the cat list a second time while drawing the page, outside the error handler, so an expired cache plus a feed failure could give a raw 500. The search now runs once per request. A regression test covers it and was shown to fail without the fix.
+
 ## 2026-12-10 — Phase 7 Implemented: Saved-Cat Browsing Controls
 
 ### Prompts
