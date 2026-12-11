@@ -17,7 +17,7 @@ def test_search_is_public_and_lists_every_cat_as_a_card(client, feed):
 
     assert page.count('data-animal-id="') == 2
     assert "Julius" in page and "Star" in page
-    assert "2 cats listed" in page
+    assert "Showing 1–2 of 2 cats" in page
 
 
 def test_a_card_shows_photo_name_age_sex_and_coat(client, feed):

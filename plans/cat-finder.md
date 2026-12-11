@@ -30,7 +30,7 @@ Durable decisions that apply across all phases:
 - **Feed**: the Montgomery County "Adoptable Pets" dataset over SODA 2.1. One request fetches every cat. The full list stays in Django's cache for 10 minutes, with no backup copy. There is one HTTP client and one plain-language error type, adapted from `scripts/check_api.py`.
 - **Shared logic**: pages and the API call the same service functions (fetch and cache, map a row, filter and sort, check saved cats, save a cat, filter saved cats). Views and viewsets stay thin.
 - **Auth**: session authentication for both pages and the API, with a CSRF header on API writes. Every saved-cat and collection queryset is filtered to the requesting user, so another user's rows return 404.
-- **Paging**: Search and the cat API show 12 per page. Saved cats and collections show 10 per page. An out-of-range page clamps to a valid one, and invalid query values are ignored.
+- **Paging**: Search and the cat API show 24 per page (changed from 12 during Phase 1 testing). Saved cats and collections show 10 per page. An out-of-range page clamps to a valid one, and invalid query values are ignored.
 - **Defaults settled during planning** (open items from the PRD):
   - The saved-cat status filter defaults to all.
   - Saved-cat sorts are Date saved (newest, the default), Date saved (oldest), Name A–Z, and Arrived at shelter (newest).
@@ -85,7 +85,7 @@ Add filters to Search:
 - color family (a cat can match several)
 - name, contains-match ignoring case and the `*`
 
-The four sorts are Newest arrivals (default), Longest at shelter, Youngest and Oldest. Unknown ages sort last, and every sort ends with the animal ID. Results show 12 per page with "Showing X–Y of Z". All state lives in the query string. One pure filter-and-sort function does the work, so the API can reuse it later.
+The four sorts are Newest arrivals (default), Longest at shelter, Youngest and Oldest. Unknown ages sort last, and every sort ends with the animal ID. Results show 24 per page with "Showing X–Y of Z" (paging itself was built in Phase 1; this phase keeps the page in the query string alongside the filters). All state lives in the query string. One pure filter-and-sort function does the work, so the API can reuse it later.
 
 ### Acceptance criteria
 
@@ -93,7 +93,7 @@ The four sorts are Newest arrivals (default), Longest at shelter, Youngest and O
 - [ ] A cat with mixed colors (for example brown tabby and white) appears under each of its color families.
 - [ ] A name search ignores case and the leading `*`.
 - [ ] Each sort orders correctly, with unknown ages last and the animal ID breaking ties.
-- [ ] Pages hold 12 cards, show page controls and "Showing X–Y of Z", and an out-of-range page clamps.
+- [ ] Pages hold 24 cards, show page controls and "Showing X–Y of Z", and an out-of-range page clamps.
 - [ ] Filters, sort and page survive in the URL, and bookmarking a URL reproduces the results.
 - [ ] Invalid query values are ignored without errors.
 - [ ] When nothing matches, a helpful message and a "Clear filters" link appear.
@@ -252,7 +252,7 @@ All of these come from a shared saved-cat filter function the API will reuse. Th
 
 ### What to build
 
-Add Django REST Framework. `/api/cats/` is public and read-only, with the same filters, sorts and 12-per-page paging as Search, from the same filter-and-sort function. Each result includes its animal ID and mapped fields. `/api/cats/<animal_id>/` returns one cat, or a 404 when it isn't listed. A feed failure returns a 503 with a plain-language `detail` through a shared API error handler.
+Add Django REST Framework. `/api/cats/` is public and read-only, with the same filters, sorts and 24-per-page paging as Search, from the same filter-and-sort function. Each result includes its animal ID and mapped fields. `/api/cats/<animal_id>/` returns one cat, or a 404 when it isn't listed. A feed failure returns a 503 with a plain-language `detail` through a shared API error handler.
 
 ### Acceptance criteria
 

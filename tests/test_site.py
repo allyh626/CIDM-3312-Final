@@ -89,3 +89,13 @@ def test_the_500_page_is_friendly_and_has_the_disclaimer():
     assert "Something went wrong on our end" in page
     assert DISCLAIMER in page
     assert "Traceback" not in page
+
+
+# close() fires request_finished, which checks the DB connection an earlier test opened.
+@pytest.mark.django_db
+def test_styles_and_the_placeholder_are_served_with_debug_off(client, settings):
+    assert settings.DEBUG is False
+    for path in ("/static/css/site.css", "/static/img/cat-placeholder.svg"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        response.close()

@@ -28,6 +28,29 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Fixed Pagination and the Friendly 404 Page With Debug Off
+
+### Prompts
+1. im trying to block the request domain in the network devtools and cant figure out how
+2. for number nine i didnt get a friendly error page that i feel users would understand, and i would also like the website to be paginated, showing 24 cats per page
+3. yes if you could update prompts.md and then commit and push. can you only commit and push a phase when ive confirmed i approve of the changes. name the commit fixed pagination and name one other thing you fixed with these edits
+
+### Summary
+- **Outcome:**
+  - **Pagination:** Search shows 24 cats per page, with a "Showing X–Y of Z cats" count and « Previous / page numbers / Next » controls. The page number is in the address. A missing or invalid page shows page 1, and an out-of-range page moves to the nearest valid page. Page links keep the rest of the address, ready for the Phase 2 filters.
+  - **Error page:** WhiteNoise now serves the site's CSS and images, so the styled 404 page works with `DJANGO_DEBUG` blank and a plain `runserver`, with no `--insecure`. This also fixes the code review finding that styles would be missing on the live site.
+  - The PRD and plan now say 24 per page for Search and the public cat API, instead of 12.
+  - 109 tests pass and Ruff passes. Both changes were checked by hand against the real feed (44 cats over 2 pages).
+- **Deviations:**
+  - The user changed the page size from the PRD's 12 to 24.
+  - The user asked for help finding DevTools request blocking (step 5 of the manual checks), and got step-by-step directions plus a simpler fallback.
+  - New rule from the user: commit and push a phase only after the user confirms they approve the changes.
+- **Sideways:**
+  - Step 9's PowerShell-only `$env:` command was fragile. In another terminal, or with the old server still running, it leaves debug mode on and shows Django's developer 404 page. The user's `.env` also had the secret key commented out after step 10, which makes `runserver --insecure` fail with a confusing "unrecognized arguments" error. The user was told; the `.env` was not edited.
+  - Django's `get_page()` sends `page=0` to the last page, so clamping was written by hand.
+  - A Python edit script saved two files in the Windows default encoding instead of UTF-8, which broke the en dash. It was caught by a test-collection error and the files were re-encoded.
+  - The new static-file test failed only when run after a database test, because `response.close()` checks the database connection. The test was marked to allow database access.
+
 ## 2026-12-10 — Phase 1 Implemented: Project Skeleton and Public Search
 
 ### Prompts

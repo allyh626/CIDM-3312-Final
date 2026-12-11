@@ -14,14 +14,16 @@
   <div role="alert" class="alert alert-warning" id="feed-error">
     <span>{{ feed_error }}</span>
   </div>
-{% elif not cats %}
+{% elif not page.paginator.count %}
   <div role="status" class="alert">
     <span>The shelter has no cats listed right now. Please check back later.</span>
   </div>
 {% else %}
-  <p class="mb-4 text-sm text-base-content/70">{{ cats|length }} cat{{ cats|length|pluralize }} listed, newest arrivals first.</p>
+  <p class="mb-4 text-sm text-base-content/70" id="result-count">
+    Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }} cat{{ page.paginator.count|pluralize }}, newest arrivals first.
+  </p>
   <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {% for cat in cats %}
+    {% for cat in page %}
       <li class="card bg-base-100 shadow-sm" data-animal-id="{{ cat.animal_id }}">
         <figure class="aspect-[4/3] bg-base-300">
           <img src="{% if cat.photo_url %}{{ cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
@@ -38,5 +40,31 @@
       </li>
     {% endfor %}
   </ul>
+
+  {% if page.paginator.num_pages > 1 %}
+    <nav aria-label="Pages of results" class="mt-8 flex justify-center">
+      <div class="join">
+        {% if previous_url %}
+          <a href="{{ previous_url }}" class="join-item btn" rel="prev">« Previous</a>
+        {% else %}
+          <span class="join-item btn btn-disabled" aria-disabled="true">« Previous</span>
+        {% endif %}
+        {% for link in page_links %}
+          {% if link.number is None %}
+            <span class="join-item btn btn-disabled" aria-hidden="true">…</span>
+          {% elif link.current %}
+            <span class="join-item btn btn-active" aria-current="page">{{ link.number }}</span>
+          {% else %}
+            <a href="{{ link.url }}" class="join-item btn" aria-label="Page {{ link.number }}">{{ link.number }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if next_url %}
+          <a href="{{ next_url }}" class="join-item btn" rel="next">Next »</a>
+        {% else %}
+          <span class="join-item btn btn-disabled" aria-disabled="true">Next »</span>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
 {% endif %}
 {% endblock %}

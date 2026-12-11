@@ -56,7 +56,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
 16. As a visitor, I want to combine filters, so that I can narrow the list to exactly the cats I want.
 17. As a visitor, I want to sort by Newest arrivals (default), Longest at shelter, Youngest or Oldest, so that I can see the list the way I need, for example to find cats that have waited longest.
 18. As a visitor, I want cats whose age is unknown to appear last when sorting by age, so that they don't confuse the order.
-19. As a visitor, I want results split into pages of 12, with page controls and a "Showing X–Y of Z" count, so that long result lists stay manageable.
+19. As a visitor, I want results split into pages of 24, with page controls and a "Showing X–Y of Z" count, so that long result lists stay manageable.
 20. As a visitor, I want my filters, sort and page kept in the address, so that I can bookmark or share a search and come back to it.
 21. As a visitor, I want an invalid value in the address to be ignored instead of causing an error, so that a mistyped link still works.
 22. As a visitor, I want a helpful message and a "Clear filters" option when nothing matches, so that I can recover from over-filtering.
@@ -202,7 +202,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
   - Longest at shelter: arrival date, oldest first.
   - Youngest and Oldest: by parsed age, with unknown ages last.
   - Every sort ends with the animal ID so pages are stable.
-- 12 cards per page, using Django's paginator over the filtered list. An out-of-range page clamps to a valid one.
+- 24 cards per page, using Django's paginator over the filtered list. An out-of-range page clamps to a valid one.
 - Filters, sort and page live in the query string. Invalid values are ignored, never errors.
 - **Shown when:**
   - Signed-in users see a "Saved" marker on cats they have already saved.
@@ -272,7 +272,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
 ### API
 
 - **Public:**
-  - Read-only cat search: the same filters, sort and 12-per-page paging as the Search page, from the same filtering function. Each result includes its animal ID.
+  - Read-only cat search: the same filters, sort and 24-per-page paging as the Search page, from the same filtering function. Each result includes its animal ID.
   - Optionally, a single-cat read by animal ID.
 - **Signed-in only, scoped to the user:**
   - **Saved cats:** list (status and collection filters, sort), create by animal ID with optional collections and note, read, update (note and collections; only the fields sent are saved), delete.
