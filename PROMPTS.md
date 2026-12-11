@@ -28,6 +28,29 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 6 Implemented: Automatic Status Checks
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase six`
+2. yes
+3. yes make it pass
+4. yews *(typo for "yes": move on to behavior two)*
+5. yes make it pass
+6. yes you can move onto the third behavior
+7. yes pass it
+8. yes continue with the rest of the phase
+9. yes can you confirm the acceptance criteria for the so far completed phases has been accurately met that it be chacked off in the plan
+10. yes you can leave them as they are, add this session to prompts.md and commit and push the phase
+
+### Summary
+- **Outcome:** Added `cats/checking.py` with `check_saved_cats(user)`, which runs whenever Saved Cats, a collection or a saved cat's page opens. Listed cats get a fresh snapshot (reusing `snapshot_fields` from saving), status Available and a new last-checked time; missing cats become No longer listed and keep their snapshot; a returning cat flips back to Available. A feed failure changes nothing and shows "Couldn't check the shelter just now", while notes and collections still save. Saved-cat cards and pages show the status badge and the last-checked time in Central time, and gone cats show a new "Adopted or no longer listed" image (`assets/img/cat-no-longer-listed.svg`). Three behaviors were built test-first (gone cat keeps its details, returning cat becomes Available, feed failure changes nothing), plus ordinary tests for the rest. 272 tests pass and Ruff is clean. At the user's request, every Phase 1–6 acceptance criterion was matched to a passing test and ticked in `plans/cat-finder.md`.
+- **Deviations:** The user asked a follow-up mid-phase to audit and check off the acceptance criteria of all completed phases; the audit found one untested Phase 6 criterion (changing collections during a feed outage), and a test was added. Of four code-review findings, two were fixed (an account with no saved cats no longer contacts the feed; animal IDs match ignoring case). The user chose to leave the other two as they are: pages wait up to the 10-second timeout on each visit while the feed is unreachable (caching failures would reverse the Phase 1 "failures are never cached" decision), and a valid but empty feed response marks every saved cat No longer listed until the next good fetch.
+- **Sideways:**
+  - Running the full suite after the first behavior showed the older saved-cat tests had no faked feed and were silently calling the real county feed. An autouse guard in `conftest.py` now blocks every real connection, and 12 tests were given an `empty_feed` fixture; one was renamed because its "without the feed" name was no longer true.
+  - Behavior 3's first run crashed with an uncaught `FeedError` instead of failing an assertion, so the view was given scaffolding to catch it first. The message then had to move from a view variable into the template, because Django escapes the apostrophe in "Couldn't".
+  - A tracebacks display showed what looked like a recursive `check_failed` call; re-reading the file showed the code was correct and the failures were the network guard.
+  - The manual check against the real feed first failed on a unique animal ID, because the local database already held that cat; it was rerun with `update_or_create` inside a rolled-back transaction.
+
 ## 2026-12-10 — Phase 5 Implemented: Collections
 
 ### Prompts

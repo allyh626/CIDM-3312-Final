@@ -59,15 +59,15 @@ Cards are lazy-loaded and fall back to a local placeholder image. When the feed 
 
 ### Acceptance criteria
 
-- [ ] `/` lists every cat in the (faked) feed as cards showing photo, name, age, sex and coat.
-- [ ] Photo URLs are rewritten from `http://www.petharbor.com` to `https://petharbor.com`. A broken image shows the local placeholder.
-- [ ] The feed is requested at most once per 10 minutes, and tests prove the cache is used.
-- [ ] A timeout or connection failure, 429, 403, 400, 404, 5xx, or a response that isn't a list each produce the PRD's plain-language message on Search. A 400 is also logged.
-- [ ] An app token header is sent only when `SOCRATA_APP_TOKEN` is set.
-- [ ] Startup fails with a clear error when the secret key is missing. `.env.example` is committed with blank values.
-- [ ] The full county disclaimer appears in every page's footer.
-- [ ] The color-family function is unit-tested with real color values from the feed.
-- [ ] Ruff passes.
+- [x] `/` lists every cat in the (faked) feed as cards showing photo, name, age, sex and coat.
+- [x] Photo URLs are rewritten from `http://www.petharbor.com` to `https://petharbor.com`. A broken image shows the local placeholder.
+- [x] The feed is requested at most once per 10 minutes, and tests prove the cache is used.
+- [x] A timeout or connection failure, 429, 403, 400, 404, 5xx, or a response that isn't a list each produce the PRD's plain-language message on Search. A 400 is also logged.
+- [x] An app token header is sent only when `SOCRATA_APP_TOKEN` is set.
+- [x] Startup fails with a clear error when the secret key is missing. `.env.example` is committed with blank values.
+- [x] The full county disclaimer appears in every page's footer.
+- [x] The color-family function is unit-tested with real color values from the feed.
+- [x] Ruff passes.
 
 ---
 
@@ -89,14 +89,14 @@ The four sorts are Newest arrivals (default), Longest at shelter, Youngest and O
 
 ### Acceptance criteria
 
-- [ ] Each filter narrows results correctly, and filters combine.
-- [ ] A cat with mixed colors (for example brown tabby and white) appears under each of its color families.
-- [ ] A name search ignores case and the leading `*`.
-- [ ] Each sort orders correctly, with unknown ages last and the animal ID breaking ties.
-- [ ] Pages hold 24 cards, show page controls and "Showing X–Y of Z", and an out-of-range page clamps.
-- [ ] Filters, sort and page survive in the URL, and bookmarking a URL reproduces the results.
-- [ ] Invalid query values are ignored without errors.
-- [ ] When nothing matches, a helpful message and a "Clear filters" link appear.
+- [x] Each filter narrows results correctly, and filters combine.
+- [x] A cat with mixed colors (for example brown tabby and white) appears under each of its color families.
+- [x] A name search ignores case and the leading `*`.
+- [x] Each sort orders correctly, with unknown ages last and the animal ID breaking ties.
+- [x] Pages hold 24 cards, show page controls and "Showing X–Y of Z", and an out-of-range page clamps.
+- [x] Filters, sort and page survive in the URL, and bookmarking a URL reproduces the results.
+- [x] Invalid query values are ignored without errors.
+- [x] When nothing matches, a helpful message and a "Clear filters" link appear.
 
 ---
 
@@ -123,15 +123,15 @@ Accounts arrive in the same slice:
 
 ### Acceptance criteria
 
-- [ ] A listed cat's page shows every mapped field and the arrival date.
-- [ ] The "View at shelter" link points to the cat's 24Petconnect URL.
-- [ ] The shelter box shows the correct name, address, phone number and How-to-Adopt link.
-- [ ] An unknown animal ID shows "This cat is no longer listed at the shelter. It may have been adopted." and a Search link, with no 24Petconnect link.
-- [ ] A feed failure shows a plain-language message, not an error page.
-- [ ] A visitor can sign up and is signed in immediately.
-- [ ] Sign-in and sign-out work, and the navigation changes accordingly.
-- [ ] "Sign in to save" on a cat page goes to sign-in, then returns to that cat's page.
-- [ ] Invalid sign-up and sign-in attempts show clear form errors.
+- [x] A listed cat's page shows every mapped field and the arrival date.
+- [x] The "View at shelter" link points to the cat's 24Petconnect URL.
+- [x] The shelter box shows the correct name, address, phone number and How-to-Adopt link.
+- [x] An unknown animal ID shows "This cat is no longer listed at the shelter. It may have been adopted." and a Search link, with no 24Petconnect link.
+- [x] A feed failure shows a plain-language message, not an error page.
+- [x] A visitor can sign up and is signed in immediately.
+- [x] Sign-in and sign-out work, and the navigation changes accordingly.
+- [x] "Sign in to save" on a cat page goes to sign-in, then returns to that cat's page.
+- [x] Invalid sign-up and sign-in attempts show clear form errors.
 
 ---
 
@@ -165,16 +165,16 @@ A confirmation message links to the saved copy.
 
 ### Acceptance criteria
 
-- [ ] Saving creates one `Cat` (shared across users) and one `SavedCat`, then shows a confirmation with a link.
-- [ ] Saving an already-saved cat, for example from an old tab, shows a clear message and adds nothing.
-- [ ] Saving a cat that has left the list shows a clear "no longer listed" message.
-- [ ] The detail page shows "Already saved" with a link for saved cats, and Search cards show "Saved".
-- [ ] The saved-cat page shows the snapshot details, even if the feed no longer lists the cat.
-- [ ] Editing the note updates its edited time. Saving the form without a note change leaves that time alone.
-- [ ] Remove asks for confirmation, then deletes only the `SavedCat`. The `Cat` row is kept.
-- [ ] A `Cat` referenced by a `SavedCat` can't be deleted (PROTECT).
-- [ ] Visitors opening `/my-collections/` or `/saved-cats/<pk>/` are redirected to sign-in.
-- [ ] Another user's saved cat returns 404 for view, edit and delete.
+- [x] Saving creates one `Cat` (shared across users) and one `SavedCat`, then shows a confirmation with a link.
+- [x] Saving an already-saved cat, for example from an old tab, shows a clear message and adds nothing.
+- [x] Saving a cat that has left the list shows a clear "no longer listed" message.
+- [x] The detail page shows "Already saved" with a link for saved cats, and Search cards show "Saved".
+- [x] The saved-cat page shows the snapshot details, even if the feed no longer lists the cat.
+- [x] Editing the note updates its edited time. Saving the form without a note change leaves that time alone.
+- [x] Remove asks for confirmation, then deletes only the `SavedCat`. The `Cat` row is kept.
+- [x] A `Cat` referenced by a `SavedCat` can't be deleted (PROTECT).
+- [x] Visitors opening `/my-collections/` or `/saved-cats/<pk>/` are redirected to sign-in.
+- [x] Another user's saved cat returns 404 for view, edit and delete.
 
 ---
 
@@ -188,13 +188,13 @@ Add the `Collection` model with a case-insensitive unique-per-user name constrai
 
 ### Acceptance criteria
 
-- [ ] Create, rename and delete work, and delete asks for confirmation first.
-- [ ] A name matching an existing one, ignoring case, is rejected with a form error. The database constraint also enforces it.
-- [ ] Saving with zero, one or several collections works.
-- [ ] A saved cat's collections can be changed later from its page.
-- [ ] Deleting a collection leaves its cats in "Saved Cats".
-- [ ] Pickers offer only the user's own collections. Another user's collection returns 404.
-- [ ] "Saved Cats" can't be renamed or deleted.
+- [x] Create, rename and delete work, and delete asks for confirmation first.
+- [x] A name matching an existing one, ignoring case, is rejected with a form error. The database constraint also enforces it.
+- [x] Saving with zero, one or several collections works.
+- [x] A saved cat's collections can be changed later from its page.
+- [x] Deleting a collection leaves its cats in "Saved Cats".
+- [x] Pickers offer only the user's own collections. Another user's collection returns 404.
+- [x] "Saved Cats" can't be renamed or deleted.
 
 ---
 
@@ -214,12 +214,12 @@ It runs automatically whenever `/my-collections/`, a collection view, or a saved
 
 ### Acceptance criteria
 
-- [ ] Opening a saved-cat list or page updates statuses and last-checked times, with the feed faked.
-- [ ] A cat missing from the feed becomes No longer listed and keeps its snapshot.
-- [ ] A cat that returns under the same ID becomes Available again.
-- [ ] No-longer-listed cats show the "Adopted or no longer listed" image instead of the hotlinked photo.
-- [ ] When the feed fails, nothing changes, a "Couldn't check the shelter just now" message shows, and notes and collections still work.
-- [ ] The last-checked time is displayed in US Central time.
+- [x] Opening a saved-cat list or page updates statuses and last-checked times, with the feed faked.
+- [x] A cat missing from the feed becomes No longer listed and keeps its snapshot.
+- [x] A cat that returns under the same ID becomes Available again.
+- [x] No-longer-listed cats show the "Adopted or no longer listed" image instead of the hotlinked photo.
+- [x] When the feed fails, nothing changes, a "Couldn't check the shelter just now" message shows, and notes and collections still work.
+- [x] The last-checked time is displayed in US Central time.
 
 ---
 

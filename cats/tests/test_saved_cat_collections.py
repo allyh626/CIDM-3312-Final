@@ -8,7 +8,9 @@ from cats.models import Cat, Collection, SavedCat
 pytestmark = pytest.mark.django_db
 
 
-def test_the_saved_cat_page_changes_collections_and_accepts_only_my_own(client, django_user_model):
+def test_the_saved_cat_page_changes_collections_and_accepts_only_my_own(
+    empty_feed, client, django_user_model
+):
     ally = django_user_model.objects.create_user("ally")
     sam = django_user_model.objects.create_user("sam")
     kittens = Collection.objects.create(user=ally, name="Kittens")

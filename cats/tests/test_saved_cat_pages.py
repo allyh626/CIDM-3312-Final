@@ -33,7 +33,7 @@ def test_visitors_are_sent_to_sign_in(client, url):
 
 
 def test_saved_cats_lists_every_cat_the_user_saved_and_no_one_elses(
-    client, ally, django_user_model
+    empty_feed, client, ally, django_user_model
 ):
     make_saved(ally, "A1", "Roman")
     make_saved(ally, "A2", "Milo")
@@ -47,7 +47,7 @@ def test_saved_cats_lists_every_cat_the_user_saved_and_no_one_elses(
     assert "Biscuit" not in page
 
 
-def test_saved_cats_with_nothing_saved_points_to_search(client, ally):
+def test_saved_cats_with_nothing_saved_points_to_search(empty_feed, client, ally):
     client.force_login(ally)
 
     page = client.get(reverse("cats:my-collections")).content.decode()
@@ -56,8 +56,8 @@ def test_saved_cats_with_nothing_saved_points_to_search(client, ally):
     assert f'href="{reverse("cats:search")}"' in page
 
 
-def test_the_saved_cat_page_shows_the_snapshot_without_the_feed(client, ally):
-    # No feed fixture: any request to the county feed would fail the test.
+def test_the_saved_cat_page_keeps_the_snapshot_after_the_cat_leaves(empty_feed, client, ally):
+    # The feed lists no cats, so the check marks Roman No longer listed but keeps his details.
     saved = make_saved(
         ally,
         age_text="1 year 6 months",
@@ -86,7 +86,7 @@ def test_the_saved_cat_page_shows_the_snapshot_without_the_feed(client, ally):
     assert 'id="public-cat-page"' not in page
 
 
-def test_the_note_edited_time_is_shown_in_central_time(client, ally):
+def test_the_note_edited_time_is_shown_in_central_time(empty_feed, client, ally):
     saved = make_saved(ally)
     SavedCat.objects.filter(pk=saved.pk).update(
         note="Shy", note_edited=datetime(2026, 12, 10, 18, 30, tzinfo=UTC)
@@ -121,7 +121,9 @@ def test_remove_asks_first_and_warns_about_the_note_and_collections(client, ally
     assert SavedCat.objects.filter(pk=saved.pk).exists()
 
 
-def test_removing_deletes_only_the_saved_cat_and_keeps_the_cat(client, ally, django_user_model):
+def test_removing_deletes_only_the_saved_cat_and_keeps_the_cat(
+    empty_feed, client, ally, django_user_model
+):
     saved = make_saved(ally)
     make_saved(django_user_model.objects.create_user("sam"))
     client.force_login(ally)

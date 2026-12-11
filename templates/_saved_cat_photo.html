@@ -1,0 +1,13 @@
+{% load static %}
+{% comment %}A saved cat's photo. A cat that left the shelter shows the app's own image, not the hotlinked photo.{% endcomment %}
+{% if cat.is_available %}
+  <img src="{% if cat.photo_url %}{{ cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
+       alt="Photo of {{ cat.name }}"
+       loading="lazy"
+       class="w-full h-full object-cover"
+       onerror="this.onerror=null;this.src='{% static 'img/cat-placeholder.svg' %}';">
+{% else %}
+  <img src="{% static 'img/cat-no-longer-listed.svg' %}"
+       alt="{{ cat.name }}: adopted or no longer listed"
+       class="w-full h-full object-cover" data-no-longer-listed>
+{% endif %}

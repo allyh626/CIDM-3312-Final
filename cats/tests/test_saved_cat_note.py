@@ -40,7 +40,9 @@ def test_the_note_edited_time_changes_only_when_the_note_changes(client, django_
     assert saved.note_edited > LONG_AGO
 
 
-def test_a_note_over_5000_characters_is_refused_with_a_form_error(client, django_user_model):
+def test_a_note_over_5000_characters_is_refused_with_a_form_error(
+    empty_feed, client, django_user_model
+):
     user = django_user_model.objects.create_user("ally")
     saved = saved_cat(user)
     client.force_login(user)

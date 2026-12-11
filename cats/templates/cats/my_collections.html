@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load static %}
 {% block title %}{% if collection %}{{ collection.name }}{% else %}Saved Cats{% endif %}{% endblock %}
 {% block content %}
 <nav class="mb-6 flex flex-wrap items-center gap-2" aria-label="Collections" id="collection-nav">
@@ -20,6 +19,8 @@
     <a href="{% url 'cats:collection-delete' collection.pk %}" class="btn btn-sm btn-ghost text-error" id="delete-collection">Delete</a>
   {% endif %}
 </div>
+
+{% include "_check_failed.html" %}
 
 {% if not saved_cats %}
   {% if collection %}
@@ -42,17 +43,17 @@
       <li class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow" data-saved-cat="{{ saved.pk }}">
         <a href="{% url 'cats:saved-cat' saved.pk %}" class="flex flex-col h-full rounded-box">
           <figure class="aspect-[4/3] bg-base-300">
-            <img src="{% if saved.cat.photo_url %}{{ saved.cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
-                 alt="Photo of {{ saved.cat.name }}"
-                 loading="lazy"
-                 class="w-full h-full object-cover"
-                 onerror="this.onerror=null;this.src='{% static 'img/cat-placeholder.svg' %}';">
+            {% include "_saved_cat_photo.html" with cat=saved.cat %}
           </figure>
           <div class="card-body p-4 gap-1">
-            <h2 class="card-title">{{ saved.cat.name }}</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="card-title">{{ saved.cat.name }}</h2>
+              <span class="badge badge-sm {% if saved.cat.is_available %}badge-success{% else %}badge-neutral{% endif %}" data-status="{{ saved.cat.status }}">{{ saved.cat.get_status_display }}</span>
+            </div>
             <p class="text-sm">{{ saved.cat.age_text|capfirst }} · {{ saved.cat.sex }}</p>
             <p class="text-sm text-base-content/70">{{ saved.cat.color }}</p>
             <p class="text-xs text-base-content/60">Saved {{ saved.saved_at|date:"M j, Y" }}{% if saved.note %} · Has a note{% endif %}</p>
+            <p class="text-xs text-base-content/60" data-last-checked>{% if saved.cat.last_checked %}Checked {{ saved.cat.last_checked|date:"M j, g:i a" }} (Central){% else %}Not checked yet{% endif %}</p>
           </div>
         </a>
       </li>

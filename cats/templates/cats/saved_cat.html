@@ -1,16 +1,13 @@
 {% extends "base.html" %}
-{% load static %}
 {% block title %}{{ cat.name }} (saved){% endblock %}
 {% block content %}
 <p class="mb-4"><a href="{% url 'cats:my-collections' %}" class="link">« Back to Saved Cats</a></p>
 
+{% include "_check_failed.html" %}
+
 <article class="grid gap-6 md:grid-cols-2" data-saved-cat="{{ saved.pk }}">
   <figure class="rounded-box overflow-hidden bg-base-300 aspect-[4/3]">
-    <img src="{% if cat.photo_url %}{{ cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
-         alt="Photo of {{ cat.name }}"
-         loading="lazy"
-         class="w-full h-full object-cover"
-         onerror="this.onerror=null;this.src='{% static 'img/cat-placeholder.svg' %}';">
+    {% include "_saved_cat_photo.html" %}
   </figure>
 
   <div class="space-y-4">
@@ -25,6 +22,8 @@
       <dt class="font-medium">Color</dt><dd>{{ cat.color|default:"Unknown" }}</dd>
       <dt class="font-medium">Arrived at shelter</dt><dd>{% if cat.arrived %}{{ cat.arrived|date:"F j, Y" }}{% else %}Unknown{% endif %}</dd>
       <dt class="font-medium">Saved</dt><dd>{{ saved.saved_at|date:"F j, Y" }}</dd>
+      <dt class="font-medium">Last checked</dt>
+      <dd id="last-checked">{% if cat.last_checked %}{{ cat.last_checked|date:"F j, Y, g:i a" }} (Central){% else %}Not checked yet{% endif %}</dd>
     </dl>
 
     <div class="flex flex-wrap gap-2">

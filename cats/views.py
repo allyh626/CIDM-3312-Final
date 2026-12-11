@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import format_html
 
+from .checking import check_saved_cats
 from .feed import FeedError, get_cats
 from .forms import CollectionForm, NoteForm, SaveCatForm, SavedCatCollectionsForm
 from .models import Collection, SavedCat
@@ -155,6 +156,18 @@ def save(request, animal_id):
     return redirect("cats:detail", saved.cat.animal_id)
 
 
+def check_failed(user):
+    """Check the user's saved cats against the shelter's list. True when the feed failed.
+
+    A failure changes nothing: the pages then show the stored details with a message.
+    """
+    try:
+        check_saved_cats(user)
+    except FeedError:
+        return True
+    return False
+
+
 def my_saved_cat(request, pk):
     """One of the signed-in user's saved cats. Anyone else's returns 404."""
     return get_object_or_404(SavedCat.objects.select_related("cat"), pk=pk, user=request.user)
@@ -183,7 +196,11 @@ def saved_cat_detail(request, pk):
                 note_form.save()
                 messages.success(request, "Your note was saved.")
                 return redirect("cats:saved-cat", saved.pk)
+    # Checked only when the page is shown, after any 404 for another user's saved cat.
+    failed = check_failed(request.user)
+    saved.cat.refresh_from_db()
     context = {
+        "check_failed": failed,
         "saved": saved,
         "cat": saved.cat,
         "form": note_form,
@@ -216,6 +233,7 @@ def my_collections(request, pk=None):
     "Saved Cats" isn't a Collection, so it can't be renamed or deleted.
     """
     collection = my_collection(request, pk) if pk is not None else None
+    failed = check_failed(request.user)
     saved_cats = (collection.saved_cats if collection else request.user.saved_cats).select_related(
         "cat"
     )
@@ -224,6 +242,7 @@ def my_collections(request, pk=None):
         "collections": request.user.collections.all(),
         "saved_cats": saved_cats,
         "all_count": request.user.saved_cats.count(),
+        "check_failed": failed,
     }
     return render(request, "cats/my_collections.html", context)
 

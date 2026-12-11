@@ -30,7 +30,7 @@ def saved(user, animal_id="A544735", name="Roman"):
     return SavedCat.objects.create(user=user, cat=cat)
 
 
-def test_creating_a_collection_opens_it(client, ally):
+def test_creating_a_collection_opens_it(empty_feed, client, ally):
     client.force_login(ally)
 
     response = client.post(reverse("cats:collection-new"), {"name": "Kittens"}, follow=True)
@@ -71,7 +71,7 @@ def test_renaming_works_including_a_change_of_capitals_only(client, ally):
     assert collection.name == "Kittens"
 
 
-def test_deleting_asks_first_and_keeps_the_cats_saved(client, ally):
+def test_deleting_asks_first_and_keeps_the_cats_saved(empty_feed, client, ally):
     collection = Collection.objects.create(user=ally, name="Kittens")
     roman = saved(ally)
     collection.saved_cats.add(roman)
@@ -88,7 +88,7 @@ def test_deleting_asks_first_and_keeps_the_cats_saved(client, ally):
     assert "Its cats are still in Saved Cats." in response.content.decode()
 
 
-def test_saved_cats_lists_every_cat_and_a_collection_lists_only_its_own(client, ally):
+def test_saved_cats_lists_every_cat_and_a_collection_lists_only_its_own(empty_feed, client, ally):
     kittens = Collection.objects.create(user=ally, name="Kittens")
     roman = saved(ally)
     julius = saved(ally, "A542376", "Julius")
@@ -105,7 +105,7 @@ def test_saved_cats_lists_every_cat_and_a_collection_lists_only_its_own(client, 
     assert reverse("cats:collection", args=[kittens.pk]) in everything
 
 
-def test_saved_cats_offers_no_rename_or_delete(client, ally):
+def test_saved_cats_offers_no_rename_or_delete(empty_feed, client, ally):
     Collection.objects.create(user=ally, name="Kittens")
     client.force_login(ally)
 
@@ -190,7 +190,7 @@ def test_save_cat_refuses_another_users_collection(feed, ally, sam):
     assert not SavedCat.objects.exists()
 
 
-def test_the_saved_cat_page_shows_its_collections_ticked(client, ally):
+def test_the_saved_cat_page_shows_its_collections_ticked(empty_feed, client, ally):
     kittens = Collection.objects.create(user=ally, name="Kittens")
     Collection.objects.create(user=ally, name="Visit Saturday")
     roman = saved(ally)
