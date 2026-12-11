@@ -1,14 +1,38 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Saved Cats{% endblock %}
+{% block title %}{% if collection %}{{ collection.name }}{% else %}Saved Cats{% endif %}{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold mb-6">Saved Cats</h1>
+<nav class="mb-6 flex flex-wrap items-center gap-2" aria-label="Collections" id="collection-nav">
+  <a href="{% url 'cats:my-collections' %}" class="btn btn-sm {% if not collection %}btn-primary{% else %}btn-ghost{% endif %}"
+     {% if not collection %}aria-current="page"{% endif %}>Saved Cats <span class="badge badge-sm">{{ all_count }}</span></a>
+  {% for item in collections %}
+    <a href="{% url 'cats:collection' item.pk %}" class="btn btn-sm {% if item.pk == collection.pk %}btn-primary{% else %}btn-ghost{% endif %}"
+       {% if item.pk == collection.pk %}aria-current="page"{% endif %}>{{ item.name }}</a>
+  {% endfor %}
+  <a href="{% url 'cats:collection-new' %}" class="btn btn-sm btn-outline" id="new-collection">+ New collection</a>
+</nav>
+
+<div class="flex flex-wrap items-center gap-3 mb-6">
+  <h1 class="text-3xl font-bold">{% if collection %}{{ collection.name }}{% else %}Saved Cats{% endif %}</h1>
+  {% if collection %}
+    {# "Saved Cats" isn't a collection, so only real collections can be renamed or deleted. #}
+    <a href="{% url 'cats:collection-edit' collection.pk %}" class="btn btn-sm btn-ghost" id="rename-collection">Rename</a>
+    <a href="{% url 'cats:collection-delete' collection.pk %}" class="btn btn-sm btn-ghost text-error" id="delete-collection">Delete</a>
+  {% endif %}
+</div>
 
 {% if not saved_cats %}
-  <div role="status" class="alert flex flex-wrap" id="no-saved-cats">
-    <span>You haven't saved any cats yet. Open a cat's page from Search and choose Save.</span>
-    <a href="{% url 'cats:search' %}" class="btn btn-sm">Search adoptable cats</a>
-  </div>
+  {% if collection %}
+    <div role="status" class="alert flex flex-wrap" id="empty-collection">
+      <span>No cats in this collection yet. Add cats from a saved cat's page, or choose this collection when you save a cat.</span>
+      <a href="{% url 'cats:my-collections' %}" class="btn btn-sm">Go to Saved Cats</a>
+    </div>
+  {% else %}
+    <div role="status" class="alert flex flex-wrap" id="no-saved-cats">
+      <span>You haven't saved any cats yet. Open a cat's page from Search and choose Save.</span>
+      <a href="{% url 'cats:search' %}" class="btn btn-sm">Search adoptable cats</a>
+    </div>
+  {% endif %}
 {% else %}
   <p class="mb-4 text-sm text-base-content/70" id="saved-count">
     {{ saved_cats|length }} saved cat{{ saved_cats|length|pluralize }}, newest saves first.

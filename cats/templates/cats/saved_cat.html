@@ -50,6 +50,19 @@
         </div>
       </div>
     </form>
+
+    <form method="post" class="card bg-base-100 shadow-sm" id="collections-form">
+      {% csrf_token %}
+      <input type="hidden" name="form" value="collections">
+      <div class="card-body p-4 gap-2">
+        {% include "_collection_checkboxes.html" with field=collections_form.collections %}
+        {% if collections_form.collections.field.queryset.exists %}
+          <div class="card-actions justify-end">
+            <button type="submit" class="btn btn-primary">Update collections</button>
+          </div>
+        {% endif %}
+      </div>
+    </form>
   </div>
 </article>
 {% endblock %}

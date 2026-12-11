@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if collection %}Rename {{ collection.name }}{% else %}New collection{% endif %}{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto card bg-base-100 shadow-sm">
+  <form method="post" class="card-body gap-4" id="collection-form">
+    {% csrf_token %}
+    <h1 class="text-2xl font-bold">{% if collection %}Rename “{{ collection.name }}”{% else %}New collection{% endif %}</h1>
+    <p class="text-sm text-base-content/70">Group saved cats your way, for example “Kittens to visit Saturday”.</p>
+    {% include "_form_fields.html" %}
+    <div class="card-actions justify-end">
+      <a href="{% if collection %}{% url 'cats:collection' collection.pk %}{% else %}{% url 'cats:my-collections' %}{% endif %}" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary">{% if collection %}Rename{% else %}Create collection{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -6,9 +6,9 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from .feed import FeedError, get_cats
-from .forms import NoteForm
-from .models import SavedCat
-from .saving import AlreadySaved, SaveError, find_saved_cat, save_cat
+from .forms import CollectionForm, NoteForm, SaveCatForm, SavedCatCollectionsForm
+from .models import Collection, SavedCat
+from .saving import COLLECTION_GONE, AlreadySaved, SaveError, find_saved_cat, save_cat
 from .search import (
     AGE_CHOICES,
     COAT_CHOICES,
@@ -111,11 +111,10 @@ def cat_detail(request, animal_id):
     if cat.animal_id != animal_id:
         # A hand-typed link like /cats/a542376/: send it to the cat's real address.
         return redirect("cats:detail", cat.animal_id, permanent=True)
-    context = {
-        "cat": cat,
-        "shelter": SHELTER,
-        "saved_cat": find_saved_cat(request.user, cat.animal_id),
-    }
+    saved_cat = find_saved_cat(request.user, cat.animal_id)
+    context = {"cat": cat, "shelter": SHELTER, "saved_cat": saved_cat}
+    if request.user.is_authenticated and saved_cat is None:
+        context["save_form"] = SaveCatForm(user=request.user)
     return render(request, "cats/detail.html", context)
 
 
@@ -137,8 +136,13 @@ def save(request, animal_id):
     """
     if request.method != "POST":
         return redirect("cats:detail", animal_id)
+    form = SaveCatForm(request.POST, user=request.user)
+    if not form.is_valid():
+        # Only a stale or tampered form gets here, e.g. a collection deleted in another tab.
+        messages.warning(request, COLLECTION_GONE)
+        return redirect("cats:detail", animal_id)
     try:
-        saved = save_cat(request.user, animal_id)
+        saved = save_cat(request.user, animal_id, collections=form.cleaned_data["collections"])
     except FeedError as exc:
         return render(request, "cats/detail.html", {"feed_error": str(exc)}, status=503)
     except AlreadySaved as exc:
@@ -158,17 +162,34 @@ def my_saved_cat(request, pk):
 
 @login_required
 def saved_cat_detail(request, pk):
-    """A saved cat's snapshot and its note, which the user can edit here."""
+    """A saved cat's snapshot, its note and its collections, which the user can edit here.
+
+    The page has two forms. The collections form posts a hidden form=collections, so
+    saving one never changes the other.
+    """
     saved = my_saved_cat(request, pk)
+    note_form = NoteForm(instance=saved)
+    collections_form = SavedCatCollectionsForm(saved_cat=saved)
     if request.method == "POST":
-        form = NoteForm(request.POST, instance=saved)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Your note was saved.")
-            return redirect("cats:saved-cat", saved.pk)
-    else:
-        form = NoteForm(instance=saved)
-    return render(request, "cats/saved_cat.html", {"saved": saved, "cat": saved.cat, "form": form})
+        if request.POST.get("form") == "collections":
+            collections_form = SavedCatCollectionsForm(request.POST, saved_cat=saved)
+            if collections_form.is_valid():
+                collections_form.save()
+                messages.success(request, "Your collections were updated.")
+                return redirect("cats:saved-cat", saved.pk)
+        else:
+            note_form = NoteForm(request.POST, instance=saved)
+            if note_form.is_valid():
+                note_form.save()
+                messages.success(request, "Your note was saved.")
+                return redirect("cats:saved-cat", saved.pk)
+    context = {
+        "saved": saved,
+        "cat": saved.cat,
+        "form": note_form,
+        "collections_form": collections_form,
+    }
+    return render(request, "cats/saved_cat.html", context)
 
 
 @login_required
@@ -183,8 +204,61 @@ def saved_cat_delete(request, pk):
     return render(request, "cats/saved_cat_confirm_delete.html", {"saved": saved, "cat": saved.cat})
 
 
+def my_collection(request, pk):
+    """One of the signed-in user's collections. Anyone else's returns 404."""
+    return get_object_or_404(Collection, pk=pk, user=request.user)
+
+
 @login_required
-def my_collections(request):
-    """The "Saved Cats" view: every cat the user has saved, newest saves first."""
-    saved_cats = request.user.saved_cats.select_related("cat")
-    return render(request, "cats/my_collections.html", {"saved_cats": saved_cats})
+def my_collections(request, pk=None):
+    """A list of saved cats: "Saved Cats" (every one) or, with pk, one collection's.
+
+    "Saved Cats" isn't a Collection, so it can't be renamed or deleted.
+    """
+    collection = my_collection(request, pk) if pk is not None else None
+    saved_cats = (collection.saved_cats if collection else request.user.saved_cats).select_related(
+        "cat"
+    )
+    context = {
+        "collection": collection,
+        "collections": request.user.collections.all(),
+        "saved_cats": saved_cats,
+        "all_count": request.user.saved_cats.count(),
+    }
+    return render(request, "cats/my_collections.html", context)
+
+
+@login_required
+def collection_new(request):
+    """Create a named collection, then open it."""
+    form = CollectionForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid() and (collection := form.save()):
+        messages.success(request, f"Created the collection “{collection.name}”.")
+        return redirect("cats:collection", collection.pk)
+    return render(request, "cats/collection_form.html", {"form": form})
+
+
+@login_required
+def collection_edit(request, pk):
+    """Rename one of the user's collections."""
+    collection = my_collection(request, pk)
+    form = CollectionForm(request.POST or None, instance=collection, user=request.user)
+    if request.method == "POST" and form.is_valid() and form.save():
+        messages.success(request, f"Renamed the collection to “{collection.name}”.")
+        return redirect("cats:collection", collection.pk)
+    return render(request, "cats/collection_form.html", {"form": form, "collection": collection})
+
+
+@login_required
+def collection_delete(request, pk):
+    """Delete a collection after a confirmation step. Its cats stay in Saved Cats."""
+    collection = my_collection(request, pk)
+    if request.method == "POST":
+        name = collection.name
+        collection.delete()
+        messages.success(
+            request, f"Deleted the collection “{name}”. Its cats are still in Saved Cats."
+        )
+        return redirect("cats:my-collections")
+    context = {"collection": collection, "cat_count": collection.saved_cats.count()}
+    return render(request, "cats/collection_confirm_delete.html", context)

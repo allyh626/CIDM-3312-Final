@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class Cat(models.Model):
@@ -53,3 +54,24 @@ class SavedCat(models.Model):
 
     def __str__(self):
         return f"{self.cat.name} saved by {self.user}"
+
+
+class Collection(models.Model):
+    """One of a user's named groups of saved cats. "Saved Cats" is not a Collection."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="collections"
+    )
+    name = models.CharField(max_length=60)
+    saved_cats = models.ManyToManyField(SavedCat, blank=True, related_name="collections")
+
+    class Meta:
+        ordering = [Lower("name"), "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                "user", Lower("name"), name="unique_collection_name_per_user_ci"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

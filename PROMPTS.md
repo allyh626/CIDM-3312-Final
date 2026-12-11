@@ -28,6 +28,44 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 5 Implemented: Collections
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase five`
+2. yes those are good
+3. yes you can now make it pass
+4. yes move on to behavior two
+5. yes you can now make it pass
+6. yes move on to behavior three
+7. yes you can now make it pass
+8. yes go ahead with the rest of the phase
+9. yes update prompts, commit and push the phase
+
+### Summary
+- **Outcome:**
+  - New `Collection` model and migration: user, name, and a many-to-many link to `SavedCat`. A database constraint on `(user, Lower(name))` makes names unique per user, ignoring case.
+  - `CollectionForm` checks the user's own names ignoring case, because the form has no user field and Django skips the constraint during validation.
+  - `save_cat` takes optional `collections` (zero, one or several), ready for the Phase 9 API. As a safeguard, it raises `ValueError` for another user's collection.
+  - Pages:
+    - Create at `/my-collections/new/`, rename at `/<pk>/edit/` and delete at `/<pk>/delete/`. Delete asks first and says the cats stay saved.
+    - `/my-collections/<pk>/` shows one collection's cats. A row of links switches between Saved Cats (with its count) and each collection. Saved Cats has no Rename or Delete.
+    - The cat page's Save form has an optional collection checkbox picker. A saved cat's page has its own collections form, separate from the note form and marked by a hidden `form=collections`, so saving one never changes the other.
+    - Every picker offers only the user's own collections. Another user's collection returns 404 for view, rename and delete.
+  - TDD covered three behaviors:
+    1. A duplicate name, ignoring case, is a form error, while another user can use the same name.
+    2. `save_cat` puts a new saved cat in exactly the chosen collections.
+    3. The saved cat's page replaces its collections, rejects another user's collection, and leaves the note unchanged.
+  - 259 tests pass (21 new) and ruff is clean. A curl walk through the dev server with the live feed passed.
+- **Deviations:** None. The user accepted all three proposed TDD behaviors and every step as offered. The saved-cat collections form posts to the existing `/saved-cats/<pk>/` address rather than a new URL, so the plan's URL list is unchanged.
+- **Sideways:**
+  - Behavior 3 first passed in the database but failed on its error-message assertion, because the template didn't show the collections form yet. Adding the shared checkbox partial meant the collection URLs and views were built early, as part of the rest of the phase.
+  - One test assertion relied on the template's exact whitespace and was rewritten with a regex.
+  - The manual walk found the delete confirmation saying "1 cat … with their notes". It now says "its note" for one cat.
+  - The code review found two race conditions that each gave a 500 page, both fixed with tests:
+    - Two tabs creating the same collection name at once: the database constraint's `IntegrityError` now becomes the normal duplicate-name form error.
+    - A collection deleted in another tab mid-save: `save_cat` now locks and re-checks the chosen collections inside its transaction, and raises a plain `CollectionGone` warning.
+  - The walkthrough created a throwaway account in the local `db.sqlite3`. It was deleted afterwards.
+
 ## 2026-12-10 — Phase 4 Implemented: Saving a Cat and Its Note
 
 ### Prompts

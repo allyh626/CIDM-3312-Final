@@ -1,0 +1,14 @@
+{# The user's own collections as checkboxes, with the field's errors. Expects `field`. #}
+<fieldset class="flex flex-col gap-1" id="{{ field.auto_id }}">
+  <legend class="text-sm font-medium mb-1">{{ field.label }}</legend>
+  {% for checkbox in field %}
+    <label class="label gap-2 cursor-pointer justify-start text-base-content">
+      <input type="checkbox" name="{{ checkbox.data.name }}" value="{{ checkbox.data.value }}"
+             class="checkbox checkbox-sm"{% if checkbox.data.selected %} checked{% endif %}>
+      <span>{{ checkbox.choice_label }}</span>
+    </label>
+  {% empty %}
+    <p class="text-sm text-base-content/70">You have no collections yet. <a href="{% url 'cats:collection-new' %}" class="link">Create one</a></p>
+  {% endfor %}
+  {% for error in field.errors %}<p class="text-sm text-error">{{ error }}</p>{% endfor %}
+</fieldset>

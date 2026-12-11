@@ -4,7 +4,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from .feed import get_cats
-from .models import Cat, SavedCat
+from .models import Cat, Collection, SavedCat
 from .search import find_cat
 
 NOT_LISTED = (
@@ -12,6 +12,10 @@ NOT_LISTED = (
     "It may have been adopted."
 )
 ALREADY_SAVED = "You've already saved {name}, so nothing new was added."
+COLLECTION_GONE = (
+    "One of the chosen collections no longer exists, so the cat wasn't saved. "
+    "Choose again and save."
+)
 
 
 class SaveError(Exception):
@@ -21,6 +25,13 @@ class SaveError(Exception):
 class CatNotListed(SaveError):
     def __init__(self):
         super().__init__(NOT_LISTED)
+
+
+class CollectionGone(SaveError):
+    """A chosen collection was deleted (for example in another tab) before the save."""
+
+    def __init__(self):
+        super().__init__(COLLECTION_GONE)
 
 
 class AlreadySaved(SaveError):
@@ -65,14 +76,21 @@ def find_saved_cat(user, animal_id):
     )
 
 
-def save_cat(user, animal_id):
+def save_cat(user, animal_id, collections=()):
     """Save a listed cat for user and return the new SavedCat.
 
     Raises CatNotListed when the cat isn't in the cached list, AlreadySaved
     when the user saved it before, and FeedError when the list can't be read.
     The Cat row is shared: created the first time anyone saves the cat, and its
     snapshot refreshed from the cached list on every save.
+
+    collections are the user's own Collection objects to add the new saved cat
+    to; none is fine. Callers check them first (the page form and the API
+    serializer offer only the user's own); anyone else's is a programming error.
     """
+    collections = list(collections)
+    if any(collection.user_id != user.pk for collection in collections):
+        raise ValueError("Collections must belong to the user saving the cat.")
     listed = find_cat(get_cats(), animal_id)
     if listed is None:
         raise CatNotListed()
@@ -84,7 +102,15 @@ def save_cat(user, animal_id):
             cat, _ = Cat.objects.update_or_create(
                 animal_id=listed.animal_id, defaults=snapshot_fields(listed)
             )
-            return SavedCat.objects.create(user=user, cat=cat)
+            if collections:
+                # Lock the chosen collections so none can be deleted mid-save.
+                ids = {collection.pk for collection in collections}
+                found = Collection.objects.select_for_update().filter(pk__in=ids, user=user)
+                if found.count() != len(ids):
+                    raise CollectionGone()
+            saved = SavedCat.objects.create(user=user, cat=cat)
+            saved.collections.add(*collections)
+            return saved
     except IntegrityError:
         # Another tab saved the same cat a moment ago.
         existing = find_saved_cat(user, listed.animal_id)
