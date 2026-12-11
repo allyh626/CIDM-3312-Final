@@ -1,10 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import format_html
 
+from .browsing import SORT_CHOICES as SAVED_SORT_CHOICES
+from .browsing import (
+    STATUS_CHOICES,
+    SavedQuery,
+    filter_saved_cats,
+    parse_saved_query,
+    saved_query_string,
+)
 from .checking import check_saved_cats
 from .feed import FeedError, get_cats
 from .forms import CollectionForm, NoteForm, SaveCatForm, SavedCatCollectionsForm
@@ -24,6 +33,10 @@ from .search import (
 from .shelter import SHELTER
 
 CATS_PER_PAGE = 24
+SAVED_CATS_PER_PAGE = 10
+# The saved-cat list the user last looked at (which list, plus its filters, sort and page),
+# so a saved cat's "Back" link returns to it.
+LAST_SAVED_LIST = "last_saved_cats_list"
 
 
 def page_url(request, number):
@@ -40,6 +53,21 @@ def clamp_page(value, num_pages):
     except TypeError, ValueError:
         return 1
     return min(max(number, 1), num_pages)
+
+
+def page_links(page, url_for):
+    """Links for a page's paging controls. url_for(number) gives each page's address."""
+    numbers = page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1)
+    return {
+        "page_links": [
+            {"number": number, "url": url_for(number), "current": number == page.number}
+            if isinstance(number, int)
+            else {"number": None}
+            for number in numbers
+        ],
+        "previous_url": url_for(page.number - 1) if page.has_previous() else None,
+        "next_url": url_for(page.number + 1) if page.has_next() else None,
+    }
 
 
 def saved_animal_ids(user):
@@ -61,12 +89,6 @@ def search(request):
 
     paginator = Paginator(cats, CATS_PER_PAGE)
     page = paginator.page(clamp_page(request.GET.get("page"), paginator.num_pages))
-    page_links = [
-        {"number": number, "url": page_url(request, number), "current": number == page.number}
-        if isinstance(number, int)
-        else {"number": None}
-        for number in page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1)
-    ]
     return render(
         request,
         "cats/search.html",
@@ -91,9 +113,7 @@ def search(request):
             ],
             "sort_choices": SORT_CHOICES,
             "page": page,
-            "page_links": page_links,
-            "previous_url": page_url(request, page.number - 1) if page.has_previous() else None,
-            "next_url": page_url(request, page.number + 1) if page.has_next() else None,
+            **page_links(page, lambda number: page_url(request, number)),
         },
     )
 
@@ -200,6 +220,7 @@ def saved_cat_detail(request, pk):
     failed = check_failed(request.user)
     saved.cat.refresh_from_db()
     context = {
+        "back": last_saved_list(request),
         "check_failed": failed,
         "saved": saved,
         "cat": saved.cat,
@@ -217,7 +238,7 @@ def saved_cat_delete(request, pk):
         name = saved.cat.name
         saved.delete()
         messages.success(request, f"{name} was removed from your saved cats.")
-        return redirect("cats:my-collections")
+        return redirect(last_saved_list(request)["url"])
     return render(request, "cats/saved_cat_confirm_delete.html", {"saved": saved, "cat": saved.cat})
 
 
@@ -226,23 +247,77 @@ def my_collection(request, pk):
     return get_object_or_404(Collection, pk=pk, user=request.user)
 
 
+def saved_list_url(collection_pk, query_string):
+    """The address of Saved Cats, or of one collection, with a query string."""
+    if collection_pk is None:
+        url = reverse("cats:my-collections")
+    else:
+        url = reverse("cats:collection", args=[collection_pk])
+    return f"{url}?{query_string}" if query_string else url
+
+
+def last_saved_list(request):
+    """Where a saved cat's "Back" link goes: the list the user last looked at, as they left it.
+
+    Only the collection's pk is remembered, so a renamed collection shows its new name.
+    If that collection has since been deleted, the link goes to Saved Cats instead,
+    keeping the filters and sort but starting again at page 1.
+    """
+    remembered = request.session.get(LAST_SAVED_LIST) or {}
+    collection_pk = remembered.get("collection")
+    query_string = remembered.get("query", "")
+    collection = None
+    if collection_pk is not None:
+        collection = request.user.collections.filter(pk=collection_pk).first()
+        if collection is None:
+            collection_pk = None
+            query = parse_saved_query(QueryDict(query_string))
+            query_string = saved_query_string(query)
+    return {
+        "url": saved_list_url(collection_pk, query_string),
+        "label": collection.name if collection else "Saved Cats",
+    }
+
+
 @login_required
 def my_collections(request, pk=None):
     """A list of saved cats: "Saved Cats" (every one) or, with pk, one collection's.
 
+    Filtered by status and sorted from the address, 10 per page. The address shown is
+    remembered for the saved cats' "Back" links.
     "Saved Cats" isn't a Collection, so it can't be renamed or deleted.
     """
     collection = my_collection(request, pk) if pk is not None else None
     failed = check_failed(request.user)
-    saved_cats = (collection.saved_cats if collection else request.user.saved_cats).select_related(
-        "cat"
+    query = parse_saved_query(request.GET)
+    saved_cats = filter_saved_cats(
+        (collection.saved_cats if collection else request.user.saved_cats).all(), query
     )
+    paginator = Paginator(saved_cats, SAVED_CATS_PER_PAGE)
+    page = paginator.page(clamp_page(request.GET.get("page"), paginator.num_pages))
+    request.session[LAST_SAVED_LIST] = {
+        "collection": pk,
+        "query": saved_query_string(query, page.number),
+    }
+
+    def url_for(number):
+        return saved_list_url(pk, saved_query_string(query, number))
+
     context = {
         "collection": collection,
         "collections": request.user.collections.all(),
-        "saved_cats": saved_cats,
         "all_count": request.user.saved_cats.count(),
+        "list_count": (collection.saved_cats if collection else request.user.saved_cats).count(),
         "check_failed": failed,
+        "query": query,
+        "status_choices": STATUS_CHOICES,
+        "sort_choices": SAVED_SORT_CHOICES,
+        "status_label": STATUS_CHOICES.get(query.status, ""),
+        "sort_label": SAVED_SORT_CHOICES[query.sort],
+        # Clearing the filter keeps the chosen sort, which isn't a filter.
+        "clear_url": saved_list_url(pk, saved_query_string(SavedQuery(sort=query.sort))),
+        "page": page,
+        **page_links(page, url_for),
     }
     return render(request, "cats/my_collections.html", context)
 

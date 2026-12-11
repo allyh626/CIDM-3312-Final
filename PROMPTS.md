@@ -28,6 +28,28 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 7 Implemented: Saved-Cat Browsing Controls
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase seven`
+2. yes those are good
+3. yes approved
+4. yes move on to behavior 2
+5. yes approved
+6. yes move on to behavior 3
+7. yes approved
+8. yes continue with the rest of the phase
+9. yes i have verified in the browser, update promts commit and push the phase
+
+### Summary
+- **Outcome:** Saved Cats and each collection now have a status filter (All by default, Available, No longer listed), four sorts (Date saved newest by default, Date saved oldest, Name A–Z, Arrived at shelter newest, with unknown arrivals last), 10 per page with "Showing X–Y of Z", and clamping of out-of-range pages. Invalid query values are ignored. The filtering and sorting live in a shared `cats/browsing.py` for the Phase 9 API. The session remembers the last list shown (which list, plus its filter, sort and clamped page), and a saved cat's Back link and Remove both return there. Three behaviors were built test-first (status filter, sort order, remembered list), followed by 14 regular tests; the full suite is 289 tests, and ruff and the code review passed.
+- **Deviations:** None; every proposed behavior and test was approved as written. Decisions made without asking: unknown arrival dates sort last; the Back link names the collection by its current name and falls back to Saved Cats (same filter and sort, page 1) when that collection has been deleted; Search's paging controls were moved into a shared `_pagination.html`.
+- **Sideways:**
+  - A first attempt at the "Clear" link removed `status=` from the URL by string replacement, which left a stray `?&`; it was rebuilt from the query before any test ran.
+  - The template first used a `get_item` filter that doesn't exist; the view passes the status label instead.
+  - The first clamping test accepted either page, which proved little; it was tightened to check which page each value lands on.
+  - The manual check used a made-up "Ghost" cat for the No longer listed filter, because the automatic check would have set a real listed cat back to Available. The test account and Ghost were deleted afterward.
+
 ## 2026-12-10 — Phase 6 Implemented: Automatic Status Checks
 
 ### Prompts

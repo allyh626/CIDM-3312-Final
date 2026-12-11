@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ cat.name }} (saved){% endblock %}
 {% block content %}
-<p class="mb-4"><a href="{% url 'cats:my-collections' %}" class="link">« Back to Saved Cats</a></p>
+<p class="mb-4"><a href="{{ back.url }}" class="link" id="back-to-list">« Back to {{ back.label }}</a></p>
 
 {% include "_check_failed.html" %}
 

@@ -239,10 +239,10 @@ All of these come from a shared saved-cat filter function the API will reuse. Th
 
 ### Acceptance criteria
 
-- [ ] The status filter and each sort work, and the defaults are all statuses sorted by date saved, newest first.
-- [ ] Pages hold 10 items, and an out-of-range page clamps.
-- [ ] Invalid query values are ignored.
-- [ ] Going to a saved cat and back restores the previous filters, sort and page.
+- [x] The status filter and each sort work, and the defaults are all statuses sorted by date saved, newest first.
+- [x] Pages hold 10 items, and an out-of-range page clamps.
+- [x] Invalid query values are ignored.
+- [x] Going to a saved cat and back restores the previous filters, sort and page.
 
 ---
 

@@ -89,30 +89,6 @@
     {% endfor %}
   </ul>
 
-  {% if page.paginator.num_pages > 1 %}
-    <nav aria-label="Pages of results" class="mt-8 flex justify-center">
-      <div class="join">
-        {% if previous_url %}
-          <a href="{{ previous_url }}" class="join-item btn" rel="prev">« Previous</a>
-        {% else %}
-          <span class="join-item btn btn-disabled" aria-disabled="true">« Previous</span>
-        {% endif %}
-        {% for link in page_links %}
-          {% if link.number is None %}
-            <span class="join-item btn btn-disabled" aria-hidden="true">…</span>
-          {% elif link.current %}
-            <span class="join-item btn btn-active" aria-current="page">{{ link.number }}</span>
-          {% else %}
-            <a href="{{ link.url }}" class="join-item btn" aria-label="Page {{ link.number }}">{{ link.number }}</a>
-          {% endif %}
-        {% endfor %}
-        {% if next_url %}
-          <a href="{{ next_url }}" class="join-item btn" rel="next">Next »</a>
-        {% else %}
-          <span class="join-item btn btn-disabled" aria-disabled="true">Next »</span>
-        {% endif %}
-      </div>
-    </nav>
-  {% endif %}
+  {% include "_pagination.html" with label="Pages of results" %}
 {% endif %}
 {% endblock %}
