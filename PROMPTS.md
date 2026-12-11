@@ -28,6 +28,37 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 3 Follow-up: Acceptance Audit, Requirement Bugs and Tabby Filter
+
+### Prompts
+1. before moving onto the next phase can you change the disclosure heading wording to "all cats located at the ..."
+2. can you ensure the acceptance criteria for the phases that have been completed have all been met accurately
+3. no thanks, are there any bugs so far that contradict the business requirements of the application?
+4. yes fix bugs one through three, keep all tabbies under the tabby filter but take the brown out of the search word as that is confusing, brown tabbies will be included.
+5. yes you can update promtps with this session log and commit and push the phase
+
+### Summary
+- **Outcome:**
+  - The shelter strip on Search now reads "All cats located at the Montgomery County Animal Services and Adoption Center". The test pins the wording.
+  - Acceptance audit of Phases 1–3: all 27 criteria are met. One testing gap was closed: the disclaimer was only tested on Search, 404 and 500. New tests cover the cat page, gone-cat page, sign-in, sign-up and signed-in pages.
+  - The requirements review profiled the live feed (all 44 cats map cleanly) and probed edge cases. Three bugs were found and fixed with tests written first:
+    1. Visitors could see raw Django error pages with no styling or disclaimer (stories 58 and 66):
+       - an expired form from an old tab (CSRF 403)
+       - opening `/accounts/logout/` directly (blank 405)
+       - a bad host name (400)
+       - The fix adds friendly `400.html`, `403.html` and `403_csrf.html` pages in the site layout. A new `SignOutView` asks "Sign out of Cat Finder?" on a direct visit, and sends signed-out visitors to Search.
+    2. A listed cat's ID in the wrong case (`/cats/a542376/`) claimed it was "no longer listed". The lookup now ignores case and redirects to the shelter's spelling.
+    3. The feed's 403 message said "Search is temporarily unavailable" even on a cat page. It now says "The shelter's cat list is temporarily unavailable."
+  - The color filter "Brown/Tabby" was renamed **Tabby** (`?color=tabby`). It holds tabbies of every color: 19 live cats (brown, gray, silver, orange). A solid brown cat is no longer a tabby, and would be "Other". PRD story 13 and the color-family rules were updated.
+  - 202 tests pass and ruff is clean.
+- **Deviations:**
+  - The user declined committing after the wording change and the audit, choosing to look for bugs first.
+  - For the color filter, I had offered keeping every tabby or limiting it to brown cats only. The user chose to keep every tabby and drop "Brown" from the label instead.
+- **Sideways:**
+  - The audit found only a testing gap, not a behaviour gap. The disclaimer was already on every page through the shared layout.
+  - The bugs were found by a throwaway probe test (deleted afterwards), not by the existing suite, which never posted without a CSRF token or sent a bad host.
+  - The first draft of the Tabby page test used `re` without importing it. It was switched to the existing `ids_on` helper before the run.
+
 ## 2026-12-10 — Phase 3 Implemented: Cat Detail Page and Accounts
 
 ### Prompts

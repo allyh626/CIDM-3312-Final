@@ -1,5 +1,5 @@
 from django.core.paginator import Paginator
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 from .feed import FeedError, get_cats
 from .search import (
@@ -82,8 +82,9 @@ def search(request):
 
 
 def find_cat(cats, animal_id):
-    """The listed cat with this animal ID, or None."""
-    return next((cat for cat in cats if cat.animal_id == animal_id), None)
+    """The listed cat with this animal ID, ignoring case, or None."""
+    wanted = animal_id.casefold()
+    return next((cat for cat in cats if cat.animal_id.casefold() == wanted), None)
 
 
 def cat_detail(request, animal_id):
@@ -95,4 +96,7 @@ def cat_detail(request, animal_id):
     if cat is None:
         # A friendly page with an honest status: the cat may have been adopted.
         return render(request, "cats/detail.html", {"gone": True}, status=404)
+    if cat.animal_id != animal_id:
+        # A hand-typed link like /cats/a542376/: send it to the cat's real address.
+        return redirect("cats:detail", cat.animal_id, permanent=True)
     return render(request, "cats/detail.html", {"cat": cat, "shelter": SHELTER})

@@ -133,3 +133,21 @@ def test_visitors_see_sign_in_to_save(client, feed):
     feed.get(API_URL, json=[roman()])
 
     assert 'id="sign-in-to-save"' in detail(client).content.decode()
+
+
+def test_a_listed_cat_with_its_id_in_the_wrong_case_goes_to_its_page(client, feed):
+    feed.get(API_URL, json=[roman()])
+
+    response = client.get(reverse("cats:detail", args=["a544735"]))
+
+    assert response.status_code == 301
+    assert response["Location"] == reverse("cats:detail", args=["A544735"])
+
+
+def test_a_403_from_the_feed_reads_sensibly_on_a_cat_page(client, feed):
+    feed.get(API_URL, status=403)
+
+    page = detail(client).content.decode()
+
+    assert "temporarily unavailable" in page
+    assert "Search is" not in page

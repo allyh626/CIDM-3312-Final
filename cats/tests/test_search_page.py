@@ -83,7 +83,8 @@ def test_search_shows_the_shelters_location_at_the_top(client, feed):
 
     location = page[page.index('id="shelter-location"') :]
     assert page.index('id="shelter-location"') < page.index('data-animal-id="')
-    assert "Montgomery County Animal Services and Adoption Center" in location
+    shelter = "Montgomery County Animal Services and Adoption Center"
+    assert f"All cats located at the {shelter}" in location
     assert "7315 Muncaster Mill Road, Derwood, MD 20855" in location
     assert "240-773-5900" in location
     assert "adopt-pet/how-adopt" in location

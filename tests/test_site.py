@@ -11,6 +11,7 @@ from django.test import RequestFactory
 from django.views.defaults import server_error
 
 from cats.feed import API_URL
+from cats.tests.conftest import feed_row
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -69,6 +70,28 @@ def test_the_search_page_footer_has_the_full_county_disclaimer(client):
 def test_the_disclaimer_is_shown_even_when_the_feed_fails(client):
     responses.get(API_URL, status=500)
     assert DISCLAIMER in client.get("/").content.decode()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "path",
+    ["/cats/A542376/", "/cats/GONE1/", "/accounts/login/", "/accounts/signup/"],
+    ids=["cat-page", "gone-cat-page", "sign-in", "sign-up"],
+)
+@responses.activate
+def test_every_other_page_has_the_full_county_disclaimer(client, path):
+    responses.get(API_URL, json=[feed_row("A542376")])
+    assert DISCLAIMER in client.get(path).content.decode()
+
+
+@pytest.mark.django_db
+@responses.activate
+def test_signed_in_pages_have_the_full_county_disclaimer(client, django_user_model):
+    responses.get(API_URL, json=[feed_row("A542376")])
+    client.force_login(django_user_model.objects.create_user("ally"))
+
+    assert DISCLAIMER in client.get("/").content.decode()
+    assert DISCLAIMER in client.get("/cats/A542376/").content.decode()
 
 
 def test_an_unknown_page_gets_the_friendly_404_with_the_disclaimer(client):

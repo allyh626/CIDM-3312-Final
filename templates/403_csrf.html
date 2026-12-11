@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Form expired{% endblock %}
+{% block content %}
+{# Shown when a form's security check fails, usually a page left open while signing in or out in another tab. #}
+{% include "_error_page.html" with heading="This form has expired" message="This usually happens when you sign in or out in another tab, or leave a page open for a long time. Go back, refresh the page, and try again." %}
+{% endblock %}

@@ -50,7 +50,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
 10. As a visitor, I want to filter by age group (Kitten under 1, Young 1–2, Adult 3–9, Senior 10+), so that I find cats at the life stage I want.
 11. As a visitor, I want to filter by sex (Female or Male), with spayed females counted as Female and neutered males as Male, so that the filter matches what I mean.
 12. As a visitor, I want to filter by coat (Shorthair, Medium hair, Longhair), so that I can find the coat I prefer.
-13. As a visitor, I want to filter by color family (Orange, Black, Gray/Blue, Brown/Tabby, White, Calico/Tortie, Point, Other), so that I don't have to guess the shelter's abbreviations.
+13. As a visitor, I want to filter by color family (Orange, Black, Gray/Blue, Tabby, White, Calico/Tortie, Point, Other), so that I don't have to guess the shelter's abbreviations. Tabby includes tabbies of every color (brown, gray, orange and so on).
 14. As a visitor, I want a cat with mixed colors (for example brown tabby and white) to appear under each of its color families, so that I don't miss it.
 15. As a visitor, I want to search by name, ignoring case and the shelter's "*" marker, so that I can find a cat I heard about.
 16. As a visitor, I want to combine filters, so that I can narrow the list to exactly the cats I want.
@@ -181,7 +181,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
   - **Age:** shown as the feed's text, made readable. Parsed into months for the age group and age sorts. Unknown ages have no group and sort last.
   - **Sex:** codes become labels. N is Male (neutered), S is Female (spayed), and M, F and U become Male, Female and Unknown. The Male filter matches M and N; the Female filter matches F and S.
   - **Coat:** the breed codes for domestic short, medium and long hair become Shorthair, Medium hair and Longhair.
-  - **Color family:** a keyword map over the color text assigns each cat one or more families from Orange, Black, Gray/Blue, Brown/Tabby, White, Calico/Tortie and Point. Cats that match none are "Other". The map is a small pure function, tested with real color values from the feed.
+  - **Color family:** a keyword map over the color text assigns each cat one or more families from Orange, Black, Gray/Blue, Tabby, White, Calico/Tortie and Point. Every tabby is in Tabby as well as its color's family (a gray tabby is Gray/Blue and Tabby). A solid brown cat is not a tabby. Cats that match none are "Other". The map is a small pure function, tested with real color values from the feed.
   - **Photo:** the stored `http://www.petharbor.com/...` link is rewritten to `https://petharbor.com/...` in one place, during mapping. The stored form returns 404.
   - **Listing link:** built from the animal ID as the 24Petconnect details URL. This URL pattern is undocumented.
   - The stray "crossing" location is never shown.

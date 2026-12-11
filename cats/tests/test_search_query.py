@@ -100,3 +100,26 @@ def test_filters_apply_before_paging(client, feed):
 
     assert "Showing 25–30 of 30 cats" in response.content.decode()
     assert all(int(animal_id[1:]) % 2 == 0 for animal_id in ids_on(response))
+
+
+def test_the_color_menu_offers_tabby_not_brown_tabby(client, three_cats):
+    page = client.get(reverse("cats:search")).content.decode()
+
+    assert '<option value="tabby">Tabby</option>' in page
+    assert "Brown" not in page.split('name="color"')[1].split("</select>")[0]
+
+
+def test_the_tabby_filter_includes_brown_gray_and_orange_tabbies(client, feed):
+    feed.get(
+        API_URL,
+        json=[
+            feed_row("A1", color="BRN TABBY"),
+            feed_row("A2", color="GRAY TAB / WHITE"),
+            feed_row("A3", color="ORANGE TAB"),
+            feed_row("A4", color="BLACK"),
+        ],
+    )
+
+    response = client.get(reverse("cats:search") + "?color=tabby")
+
+    assert sorted(ids_on(response)) == ["A1", "A2", "A3"]

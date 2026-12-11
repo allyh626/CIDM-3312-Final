@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Bad request{% endblock %}
+{% block content %}
+{% include "_error_page.html" with heading="We couldn't understand that request" message="Please check the address and try again." %}
+{% endblock %}

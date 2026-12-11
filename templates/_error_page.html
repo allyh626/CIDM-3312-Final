@@ -1,0 +1,6 @@
+{# Body of every friendly error page. Pass heading and message with include ... with. #}
+<div class="max-w-xl mx-auto text-center py-16 space-y-4">
+  <h1 class="text-3xl font-bold">{{ heading }}</h1>
+  <p>{{ message }}</p>
+  <a href="{% url 'cats:search' %}" class="btn btn-primary">Search adoptable cats</a>
+</div>

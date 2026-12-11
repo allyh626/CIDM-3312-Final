@@ -11,7 +11,7 @@ from cats.feed import API_URL
 
 UNREACHABLE = "We couldn't reach the shelter's listing service. Please try again in a few minutes."
 BUSY = "The shelter's listing service is busy. Please try again in a minute."
-CONFIG_PROBLEM = "Search is temporarily unavailable. Please try again later."
+CONFIG_PROBLEM = "The shelter's cat list is temporarily unavailable. Please try again later."
 APP_BUG = "Something went wrong with our search. Please try again later."
 UNAVAILABLE = "The shelter's listing service isn't available right now. Please try again later."
 

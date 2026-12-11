@@ -18,7 +18,7 @@ COLOR_CHOICES = {
     "orange": "Orange",
     "black": "Black",
     "gray-blue": "Gray/Blue",
-    "brown-tabby": "Brown/Tabby",
+    "tabby": "Tabby",
     "white": "White",
     "calico-tortie": "Calico/Tortie",
     "point": "Point",

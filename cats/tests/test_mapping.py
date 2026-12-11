@@ -20,7 +20,7 @@ def test_a_full_row_maps_to_display_values():
     assert cat.breed == "Domestic Shorthair"
     assert cat.coat == "Shorthair"
     assert cat.color == "Gray Tabby"
-    assert cat.color_families == ("Gray/Blue", "Brown/Tabby")
+    assert cat.color_families == ("Gray/Blue", "Tabby")
     assert cat.arrived == date(2026, 12, 10)
 
 

@@ -182,7 +182,7 @@ COLOR_FAMILIES = [
     "Orange",
     "Black",
     "Gray/Blue",
-    "Brown/Tabby",
+    "Tabby",
     "White",
     "Calico/Tortie",
     "Point",
@@ -191,12 +191,13 @@ COLOR_FAMILIES = [
 
 
 # The shelter's color words (and its abbreviations) for each family.
-# A tabby of any color also counts as Brown/Tabby; cream is a pale orange.
+# A tabby of any color (brown, gray, orange...) also counts as Tabby; cream is a pale orange.
+# A solid brown cat is not a tabby, so "brown" alone matches no family.
 COLOR_KEYWORDS = {
     "Orange": {"ORANGE", "ORG", "CREAM", "CRM"},
     "Black": {"BLACK", "BLK"},
     "Gray/Blue": {"GRAY", "GREY", "GRY", "BLUE", "BLU", "SILVER", "SLVR"},
-    "Brown/Tabby": {"BROWN", "BRN", "TABBY", "TAB"},
+    "Tabby": {"TABBY", "TAB"},
     "White": {"WHITE", "WHT"},
     "Calico/Tortie": {"CALICO", "TORTIE", "TORBI", "TORTOISESHELL"},
     "Point": {"POINT", "PT"},
@@ -204,7 +205,7 @@ COLOR_KEYWORDS = {
 
 
 def color_families(color_text):
-    """The color families a cat belongs to, e.g. 'BRN TABBY / WHITE' -> ('Brown/Tabby', 'White').
+    """The color families a cat belongs to, e.g. 'BRN TABBY / WHITE' -> ('Tabby', 'White').
 
     Families come back in the order of COLOR_FAMILIES. A color with no known
     word is ("Other",).

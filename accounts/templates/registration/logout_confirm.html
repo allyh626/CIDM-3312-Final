@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign out{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto card bg-base-100 shadow-sm">
+  <form method="post" action="{% url 'logout' %}" class="card-body gap-4" id="logout-confirm-form">
+    {% csrf_token %}
+    <h1 class="text-2xl font-bold">Sign out of Cat Finder?</h1>
+    <p>You're signed in as <strong>{{ user.get_username }}</strong>.</p>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary">Sign out</button>
+      <a href="{% url 'cats:search' %}" class="btn btn-ghost">Stay signed in</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

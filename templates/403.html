@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+{% include "_error_page.html" with heading="You're not allowed to do that" message="If you think you should be, try signing in again." %}
+{% endblock %}

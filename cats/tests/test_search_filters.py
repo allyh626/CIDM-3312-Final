@@ -21,7 +21,7 @@ def test_a_mixed_color_cat_appears_under_each_of_its_color_families():
         feed_row("A2", color="BLACK"),
     )
 
-    assert ids(search_cats(listed, SearchQuery(color="brown-tabby"))) == ["A1"]
+    assert ids(search_cats(listed, SearchQuery(color="tabby"))) == ["A1"]
     assert ids(search_cats(listed, SearchQuery(color="white"))) == ["A1"]
 
 
@@ -79,7 +79,7 @@ def test_coat_filter(shelter, coat, expected):
         ("black", ["A1"]),
         ("calico-tortie", ["A2"]),
         ("orange", ["A3"]),
-        ("brown-tabby", ["A3"]),
+        ("tabby", ["A3"]),
         ("point", ["A4"]),
         ("other", ["A5"]),
         ("gray-blue", []),
