@@ -28,6 +28,38 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 2 Implemented: Search Filters, Sorting and Paging
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase two`
+2. yes those are good behaviors
+3. yes go ahead
+4. yes move on to behavior two
+5. yes go ahead
+6. yes move on to behavior three
+7. yes
+8. yes go ahead
+9. yes go ahead and commit and push
+
+### Summary
+- **Outcome:**
+  - New `cats/search.py`: one pure filter-and-sort function, ready for the Phase 8 public cat API to reuse. It covers:
+    - Filters: age group, sex (Female matches F and S; Male matches M and N), coat, color family and name. The name search ignores case and the `*`.
+    - Sorts: Newest arrivals (default), Longest at shelter, Youngest and Oldest. Unknown ages and arrival dates go last, and the animal ID breaks ties.
+    - `parse_query` reads the address and drops any value it doesn't recognise.
+  - The Search page has a form with a name box, four filter menus, a Sort by menu, and Search and Clear buttons.
+    - Choices stay in the address and in the page links.
+    - The results line names the current sort.
+    - A search with no matches shows "No cats match these filters" and a Clear filters link that keeps the sort.
+  - Three behaviors were built with TDD, one at a time with approval: mixed-color cats appearing under each of their families, age sorts with unknown ages last and ID tie-breaks, and invalid address values being ignored. 33 more tests cover the rest.
+  - 148 tests pass and Ruff passes. Every filter, sort and combination was checked against the real feed (44 cats; Female 25 plus Male 19 covers all of them).
+- **Deviations:** None. The user approved all three TDD behaviors and each test as written, and approved the commit.
+- **Sideways:**
+  - Behavior 3's page test would have passed without any code change, because the view didn't read the address yet. The view was first connected through a `parse_query` that passed values through unchecked, so the test failed on an assertion before the fix.
+  - Two new tests at first assumed the link text came straight after `href` and missed the `class` attribute in between. This was a mechanical fix; the template was already correct.
+  - Code review was done by hand on the diff rather than with a multi-agent review. It found no problems.
+  - Submitting the form puts empty fields in the address (`?name=&age=&…`). Harmless, but untidy.
+
 ## 2026-12-10 — Fixed Pagination and the Friendly 404 Page With Debug Off
 
 ### Prompts

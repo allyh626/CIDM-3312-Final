@@ -2,6 +2,16 @@ from django.core.paginator import Paginator
 from django.shortcuts import render
 
 from .feed import FeedError, get_cats
+from .search import (
+    AGE_CHOICES,
+    COAT_CHOICES,
+    COLOR_CHOICES,
+    DEFAULT_SORT,
+    SEX_CHOICES,
+    SORT_CHOICES,
+    parse_query,
+    search_cats,
+)
 
 CATS_PER_PAGE = 24
 
@@ -23,9 +33,10 @@ def clamp_page(value, num_pages):
 
 
 def search(request):
-    """Every adoptable cat at the shelter, as photo cards, 24 per page. Public."""
+    """The shelter's adoptable cats as photo cards, filtered and sorted from the address. Public."""
+    query = parse_query(request.GET)
     try:
-        cats = get_cats()
+        cats = search_cats(get_cats(), query)
         error = None
     except FeedError as exc:
         cats = []
@@ -44,6 +55,22 @@ def search(request):
         "cats/search.html",
         {
             "feed_error": error,
+            "query": query,
+            "sort_label": SORT_CHOICES[query.sort],
+            # Clearing filters keeps the chosen sort, which isn't a filter.
+            "clear_query": "" if query.sort == DEFAULT_SORT else f"?sort={query.sort}",
+            "filters": [
+                {"name": "age", "label": "Age", "choices": AGE_CHOICES, "selected": query.age},
+                {"name": "sex", "label": "Sex", "choices": SEX_CHOICES, "selected": query.sex},
+                {"name": "coat", "label": "Coat", "choices": COAT_CHOICES, "selected": query.coat},
+                {
+                    "name": "color",
+                    "label": "Color",
+                    "choices": COLOR_CHOICES,
+                    "selected": query.color,
+                },
+            ],
+            "sort_choices": SORT_CHOICES,
             "page": page,
             "page_links": page_links,
             "previous_url": page_url(request, page.number - 1) if page.has_previous() else None,

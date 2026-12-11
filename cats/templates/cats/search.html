@@ -10,9 +10,48 @@
   </p>
 </div>
 
+<form method="get" action="{% url 'cats:search' %}" role="search" aria-label="Filter and sort cats"
+      class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 items-end" id="search-form">
+  <label class="flex flex-col gap-1 sm:col-span-2 lg:col-span-1">
+    <span class="text-sm font-medium">Name</span>
+    <input type="search" name="name" value="{{ query.name }}" maxlength="100"
+           placeholder="e.g. Julius" class="input w-full">
+  </label>
+  {% for filter in filters %}
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">{{ filter.label }}</span>
+      <select name="{{ filter.name }}" class="select w-full">
+        <option value="">Any</option>
+        {% for value, label in filter.choices.items %}
+          <option value="{{ value }}"{% if value == filter.selected %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  {% endfor %}
+  <label class="flex flex-col gap-1">
+    <span class="text-sm font-medium">Sort by</span>
+    <select name="sort" class="select w-full">
+      {% for value, label in sort_choices.items %}
+        <option value="{{ value }}"{% if value == query.sort %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="flex gap-2">
+    <button type="submit" class="btn btn-primary flex-1">Search</button>
+    {% if query.is_filtered %}
+      <a href="{% url 'cats:search' %}{{ clear_query }}" class="btn btn-ghost">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
 {% if feed_error %}
   <div role="alert" class="alert alert-warning" id="feed-error">
     <span>{{ feed_error }}</span>
+  </div>
+{% elif not page.paginator.count and query.is_filtered %}
+  <div role="status" class="alert flex flex-wrap" id="no-matches">
+    <span>No cats match these filters. Try removing one or two, or start over.</span>
+    <a href="{% url 'cats:search' %}{{ clear_query }}" class="btn btn-sm">Clear filters</a>
   </div>
 {% elif not page.paginator.count %}
   <div role="status" class="alert">
@@ -20,7 +59,7 @@
   </div>
 {% else %}
   <p class="mb-4 text-sm text-base-content/70" id="result-count">
-    Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }} cat{{ page.paginator.count|pluralize }}, newest arrivals first.
+    Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }} cat{{ page.paginator.count|pluralize }}, sorted by {{ sort_label|lower }}.
   </p>
   <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
     {% for cat in page %}
