@@ -74,6 +74,12 @@ def parse_query(params):
     )
 
 
+def find_cat(cats, animal_id):
+    """The listed cat with this animal ID, ignoring case, or None."""
+    wanted = animal_id.casefold()
+    return next((cat for cat in cats if cat.animal_id.casefold() == wanted), None)
+
+
 def clean_search_name(text):
     """What to look for in names: case and the shelter's '*' marker ignored."""
     return text.strip().lstrip("*").strip().casefold()

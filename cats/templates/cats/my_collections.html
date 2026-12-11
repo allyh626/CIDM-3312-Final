@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Saved Cats{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Saved Cats</h1>
+
+{% if not saved_cats %}
+  <div role="status" class="alert flex flex-wrap" id="no-saved-cats">
+    <span>You haven't saved any cats yet. Open a cat's page from Search and choose Save.</span>
+    <a href="{% url 'cats:search' %}" class="btn btn-sm">Search adoptable cats</a>
+  </div>
+{% else %}
+  <p class="mb-4 text-sm text-base-content/70" id="saved-count">
+    {{ saved_cats|length }} saved cat{{ saved_cats|length|pluralize }}, newest saves first.
+  </p>
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="saved-cats">
+    {% for saved in saved_cats %}
+      <li class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow" data-saved-cat="{{ saved.pk }}">
+        <a href="{% url 'cats:saved-cat' saved.pk %}" class="flex flex-col h-full rounded-box">
+          <figure class="aspect-[4/3] bg-base-300">
+            <img src="{% if saved.cat.photo_url %}{{ saved.cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
+                 alt="Photo of {{ saved.cat.name }}"
+                 loading="lazy"
+                 class="w-full h-full object-cover"
+                 onerror="this.onerror=null;this.src='{% static 'img/cat-placeholder.svg' %}';">
+          </figure>
+          <div class="card-body p-4 gap-1">
+            <h2 class="card-title">{{ saved.cat.name }}</h2>
+            <p class="text-sm">{{ saved.cat.age_text|capfirst }} · {{ saved.cat.sex }}</p>
+            <p class="text-sm text-base-content/70">{{ saved.cat.color }}</p>
+            <p class="text-xs text-base-content/60">Saved {{ saved.saved_at|date:"M j, Y" }}{% if saved.note %} · Has a note{% endif %}</p>
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

@@ -11,7 +11,12 @@
 {% elif gone %}
   <div role="status" class="alert flex flex-wrap" id="cat-gone">
     <span>This cat is no longer listed at the shelter. It may have been adopted.</span>
-    <a href="{% url 'cats:search' %}" class="btn btn-sm">Search adoptable cats</a>
+    <div class="flex flex-wrap gap-2">
+      {% if saved_cat %}
+        <a href="{% url 'cats:saved-cat' saved_cat.pk %}" class="btn btn-sm btn-primary" id="gone-saved-copy">View your saved copy</a>
+      {% endif %}
+      <a href="{% url 'cats:search' %}" class="btn btn-sm">Search adoptable cats</a>
+    </div>
   </div>
 {% elif cat %}
   <article class="grid gap-6 md:grid-cols-2" data-animal-id="{{ cat.animal_id }}">
@@ -39,6 +44,14 @@
            target="_blank" rel="noopener">View at shelter</a>
         {% if not user.is_authenticated %}
           <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary" id="sign-in-to-save">Sign in to save</a>
+        {% elif saved_cat %}
+          <span class="badge badge-success badge-lg self-center" id="already-saved">Already saved</span>
+          <a href="{% url 'cats:saved-cat' saved_cat.pk %}" class="btn btn-primary" id="view-saved-copy">View your saved copy</a>
+        {% else %}
+          <form method="post" action="{% url 'cats:save' cat.animal_id %}" id="save-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Save {{ cat.name }}</button>
+          </form>
         {% endif %}
       </div>
 

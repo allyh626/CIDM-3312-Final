@@ -132,7 +132,7 @@ def test_rows_without_an_animal_id_are_skipped(row):
     assert map_row(row) is None
 
 
-@pytest.mark.parametrize("animal_id", ["A123/4", "A1 2", "A1?x", "../A1", "A1#"])
+@pytest.mark.parametrize("animal_id", ["A123/4", "A1 2", "A1?x", "../A1", "A1#", "A" * 21])
 def test_rows_whose_animal_id_cannot_go_in_a_link_are_skipped(animal_id):
     # The ID is part of the cat page's address; one bad row must not break Search.
     assert map_row(feed_row(animal_id)) is None

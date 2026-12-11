@@ -28,6 +28,46 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 4 Implemented: Saving a Cat and Its Note
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase four`
+2. yes those are good behaviors
+3. yes you can now make it pass
+4. yes move on to behavior two
+5. yes you can now make it pass
+6. yes move on to behavior three
+7. yes you can now make it pass
+8. yes go ahead with the rest of the phase
+9. i have checked this manually, update prompts.md and commit and push this phase
+
+### Summary
+- **Outcome:**
+  - New `Cat` and `SavedCat` models and their migration:
+    - `Cat` is shared by every user and holds a display-ready snapshot (name, age, sex, breed, color, photo, arrival date), a status and a last-checked time.
+    - `SavedCat` holds the user, the cat (PROTECT), one note, the note-edited time and the date saved. It is unique per user and cat.
+  - A shared `save_cat` function in `cats/saving.py` for the pages now and the API in Phase 9. It looks the cat up in the cached list, refuses a cat that isn't listed or is already saved with plain messages, refreshes the shared `Cat` snapshot, and creates the `SavedCat`.
+  - Pages:
+    - The cat page has a Save button, "Already saved" with a link to the saved copy, and a saved-copy link on a gone cat's page.
+    - Search cards show a "Saved" badge.
+    - New: a basic Saved Cats list at `/my-collections/`, a saved cat's page with an editable note and "Last edited" time in Central, and Remove with a confirmation that warns about the note and collection links.
+    - The nav has a "My collections" link, and the layout shows confirmation messages.
+  - TDD covered three behaviors:
+    1. One shared `Cat` per cat and one `SavedCat` per user.
+    2. The note-edited time changes only when the note's text changes.
+    3. Another user's saved cat returns 404 for view, edit and delete.
+  - 238 tests pass (33 new) and ruff is clean. A scripted walk through the dev server with the live feed passed all 14 steps, and the user also checked the phase manually in the browser.
+- **Deviations:** None. The user accepted all three proposed TDD behaviors and every step as offered.
+- **Sideways:**
+  - Behavior 3's test passed straight away, because the scaffolding built for behavior 2 had already limited saved cats to the signed-in user. To show the test could fail, the user filter was removed for the RED run and put back as the GREEN step.
+  - After behavior 1, `save_cat` deliberately didn't handle gone or duplicate cats yet. Both refusals were added with the rest of the phase.
+  - Two new tests failed at first because of mistakes in the tests, not the app: `responses.replace` needs the HTTP method first, and the template's own apostrophe isn't HTML-escaped.
+  - The code review found two real bugs, both fixed with tests:
+    - Over-long feed values could crash a save on Postgres, which SQLite never enforces. Animal IDs are now capped at 20 characters during mapping, and snapshot text is trimmed to its column length.
+    - The 5000-character note limit was only checked by the browser. The form now enforces it.
+  - The review's third finding, that saved cats always show "Available", is Phase 6's automatic status check, so it was left for that phase.
+  - The live walkthrough created a throwaway account in the local `db.sqlite3`. It was deleted afterwards.
+
 ## 2026-12-10 — Phase 3 Follow-up: Acceptance Audit, Requirement Bugs and Tabby Filter
 
 ### Prompts

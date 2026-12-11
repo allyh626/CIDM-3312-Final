@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ cat.name }} (saved){% endblock %}
+{% block content %}
+<p class="mb-4"><a href="{% url 'cats:my-collections' %}" class="link">« Back to Saved Cats</a></p>
+
+<article class="grid gap-6 md:grid-cols-2" data-saved-cat="{{ saved.pk }}">
+  <figure class="rounded-box overflow-hidden bg-base-300 aspect-[4/3]">
+    <img src="{% if cat.photo_url %}{{ cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
+         alt="Photo of {{ cat.name }}"
+         loading="lazy"
+         class="w-full h-full object-cover"
+         onerror="this.onerror=null;this.src='{% static 'img/cat-placeholder.svg' %}';">
+  </figure>
+
+  <div class="space-y-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-3xl font-bold">{{ cat.name }}</h1>
+      <span class="badge {% if cat.is_available %}badge-success{% else %}badge-neutral{% endif %}" id="cat-status">{{ cat.get_status_display }}</span>
+    </div>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2" id="cat-facts">
+      <dt class="font-medium">Age</dt><dd>{{ cat.age_text|capfirst|default:"Unknown" }}</dd>
+      <dt class="font-medium">Sex</dt><dd>{{ cat.sex|default:"Unknown" }}</dd>
+      <dt class="font-medium">Breed</dt><dd>{{ cat.breed|default:"Unknown" }}</dd>
+      <dt class="font-medium">Color</dt><dd>{{ cat.color|default:"Unknown" }}</dd>
+      <dt class="font-medium">Arrived at shelter</dt><dd>{% if cat.arrived %}{{ cat.arrived|date:"F j, Y" }}{% else %}Unknown{% endif %}</dd>
+      <dt class="font-medium">Saved</dt><dd>{{ saved.saved_at|date:"F j, Y" }}</dd>
+    </dl>
+
+    <div class="flex flex-wrap gap-2">
+      {% if cat.is_available %}
+        <a href="{% url 'cats:detail' cat.animal_id %}" class="btn btn-outline" id="public-cat-page">View cat's page</a>
+      {% endif %}
+      <a href="{% url 'cats:saved-cat-delete' saved.pk %}" class="btn btn-ghost text-error" id="remove-saved-cat">Remove from saved cats</a>
+    </div>
+
+    <form method="post" class="card bg-base-100 shadow-sm" id="note-form">
+      {% csrf_token %}
+      <div class="card-body p-4 gap-2">
+        <label for="{{ form.note.id_for_label }}" class="card-title text-lg">{{ form.note.label }}</label>
+        <textarea name="{{ form.note.html_name }}" id="{{ form.note.id_for_label }}" rows="5" maxlength="5000"
+                  class="textarea w-full{% if form.note.errors %} textarea-error{% endif %}"
+                  placeholder="Why you liked this cat, what the shelter told you…">{{ form.note.value|default_if_none:"" }}</textarea>
+        {% for error in form.note.errors %}<p class="text-sm text-error">{{ error }}</p>{% endfor %}
+        <p class="text-xs text-base-content/60" id="note-edited">
+          {% if saved.note_edited %}Last edited {{ saved.note_edited|date:"F j, Y, g:i a" }} (Central){% else %}No note yet.{% endif %}
+        </p>
+        <div class="card-actions justify-end">
+          <button type="submit" class="btn btn-primary">Save note</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</article>
+{% endblock %}

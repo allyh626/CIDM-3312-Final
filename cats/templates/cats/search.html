@@ -69,7 +69,10 @@
     {% for cat in page %}
       <li class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow" data-animal-id="{{ cat.animal_id }}">
         <a href="{% url 'cats:detail' cat.animal_id %}" class="flex flex-col h-full rounded-box">
-        <figure class="aspect-[4/3] bg-base-300">
+        <figure class="aspect-[4/3] bg-base-300 relative">
+          {% if cat.animal_id in saved_ids %}
+            <span class="badge badge-success absolute top-2 right-2 shadow-sm" data-saved-marker>Saved</span>
+          {% endif %}
           <img src="{% if cat.photo_url %}{{ cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
                alt="Photo of {{ cat.name }}"
                loading="lazy"

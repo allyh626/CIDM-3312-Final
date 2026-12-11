@@ -8,7 +8,8 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-SAFE_ANIMAL_ID = re.compile(r"[A-Za-z0-9_-]+")
+# Real IDs look like A542376; the cap keeps them within the Cat.animal_id column.
+SAFE_ANIMAL_ID = re.compile(r"[A-Za-z0-9_-]{1,20}")
 
 LISTING_URL = "https://24petconnect.com/MontgomeryCountyAdoptablePets/Details/MONT/{animal_id}"
 
