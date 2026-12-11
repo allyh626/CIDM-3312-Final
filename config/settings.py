@@ -143,3 +143,9 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
 }
+
+
+# Sign-in and sign-out use Django's built-in views.
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "cats:search"
+LOGOUT_REDIRECT_URL = "cats:search"

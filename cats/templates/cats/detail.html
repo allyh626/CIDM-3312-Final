@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if cat %}{{ cat.name }}{% else %}Cat{% endif %}{% endblock %}
+{% block content %}
+<p class="mb-4"><a href="{% url 'cats:search' %}" class="link">« Back to Search</a></p>
+
+{% if feed_error %}
+  <div role="alert" class="alert alert-warning" id="feed-error">
+    <span>{{ feed_error }}</span>
+  </div>
+{% elif gone %}
+  <div role="status" class="alert flex flex-wrap" id="cat-gone">
+    <span>This cat is no longer listed at the shelter. It may have been adopted.</span>
+    <a href="{% url 'cats:search' %}" class="btn btn-sm">Search adoptable cats</a>
+  </div>
+{% elif cat %}
+  <article class="grid gap-6 md:grid-cols-2" data-animal-id="{{ cat.animal_id }}">
+    <figure class="rounded-box overflow-hidden bg-base-300 aspect-[4/3]">
+      <img src="{% if cat.photo_url %}{{ cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
+           alt="Photo of {{ cat.name }}"
+           loading="lazy"
+           class="w-full h-full object-cover"
+           onerror="this.onerror=null;this.src='{% static 'img/cat-placeholder.svg' %}';">
+    </figure>
+
+    <div class="space-y-4">
+      <h1 class="text-3xl font-bold">{{ cat.name }}</h1>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2" id="cat-facts">
+        <dt class="font-medium">Age</dt><dd>{{ cat.age_text|capfirst }}</dd>
+        <dt class="font-medium">Age group</dt><dd>{{ cat.age_group_label }}</dd>
+        <dt class="font-medium">Sex</dt><dd>{{ cat.sex_label }}</dd>
+        <dt class="font-medium">Breed</dt><dd>{{ cat.breed }}{% if cat.coat %} ({{ cat.coat }}){% endif %}</dd>
+        <dt class="font-medium">Color</dt><dd>{{ cat.color }}</dd>
+        <dt class="font-medium">Arrived at shelter</dt><dd>{% if cat.arrived %}{{ cat.arrived|date:"F j, Y" }}{% else %}Unknown{% endif %}</dd>
+      </dl>
+
+      <div class="flex flex-wrap gap-2">
+        <a href="{{ cat.listing_url }}" class="btn btn-outline" id="view-at-shelter"
+           target="_blank" rel="noopener">View at shelter</a>
+        {% if not user.is_authenticated %}
+          <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary" id="sign-in-to-save">Sign in to save</a>
+        {% endif %}
+      </div>
+
+      <section class="card bg-base-100 shadow-sm" id="shelter" aria-labelledby="shelter-heading">
+        <div class="card-body p-4 gap-1">
+          <h2 class="card-title text-lg" id="shelter-heading">How to adopt</h2>
+          <p class="font-medium">{{ shelter.name }}</p>
+          <address class="not-italic">{{ shelter.street }}<br>{{ shelter.city }}</address>
+          <p><a href="{{ shelter.phone_link }}" class="link">{{ shelter.phone }}</a></p>
+          <p><a href="{{ shelter.how_to_adopt_url }}" class="link" target="_blank" rel="noopener">How to adopt from the shelter</a></p>
+        </div>
+      </section>
+    </div>
+  </article>
+{% endif %}
+{% endblock %}

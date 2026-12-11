@@ -1,21 +1,4 @@
-import pytest
-import responses as responses_lib
-from django.core.cache import cache
-
-
-@pytest.fixture(autouse=True)
-def clear_cache():
-    """Each test starts with no cached cat list."""
-    cache.clear()
-    yield
-    cache.clear()
-
-
-@pytest.fixture
-def feed():
-    """Fakes the county feed. Any request that wasn't registered fails the test."""
-    with responses_lib.RequestsMock(assert_all_requests_are_fired=False) as mock:
-        yield mock
+"""Helpers for cats tests. The cache and feed fixtures are in the root conftest.py."""
 
 
 def feed_row(animal_id="A542376", **overrides):

@@ -12,6 +12,7 @@ from .search import (
     parse_query,
     search_cats,
 )
+from .shelter import SHELTER
 
 CATS_PER_PAGE = 24
 
@@ -55,6 +56,7 @@ def search(request):
         "cats/search.html",
         {
             "feed_error": error,
+            "shelter": SHELTER,
             "query": query,
             "sort_label": SORT_CHOICES[query.sort],
             # Clearing filters keeps the chosen sort, which isn't a filter.
@@ -77,3 +79,20 @@ def search(request):
             "next_url": page_url(request, page.number + 1) if page.has_next() else None,
         },
     )
+
+
+def find_cat(cats, animal_id):
+    """The listed cat with this animal ID, or None."""
+    return next((cat for cat in cats if cat.animal_id == animal_id), None)
+
+
+def cat_detail(request, animal_id):
+    """One cat's page, read from the cached list. Public."""
+    try:
+        cat = find_cat(get_cats(), animal_id)
+    except FeedError as exc:
+        return render(request, "cats/detail.html", {"feed_error": str(exc)})
+    if cat is None:
+        # A friendly page with an honest status: the cat may have been adopted.
+        return render(request, "cats/detail.html", {"gone": True}, status=404)
+    return render(request, "cats/detail.html", {"cat": cat, "shelter": SHELTER})

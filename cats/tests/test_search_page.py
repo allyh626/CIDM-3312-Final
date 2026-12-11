@@ -65,3 +65,34 @@ def test_the_crossing_location_is_never_shown(client, feed):
     feed.get(API_URL, json=[feed_row(crossing="10500 CONNECTICUT AVE, KENSINGTON MD 20895")])
 
     assert "CONNECTICUT" not in search(client).upper()
+
+
+def test_a_row_with_an_unsafe_animal_id_never_breaks_search(client, feed):
+    feed.get(API_URL, json=[feed_row("A1"), feed_row("A12/34")])
+
+    response = client.get(reverse("cats:search"))
+
+    assert response.status_code == 200
+    assert response.content.decode().count('data-animal-id="') == 1
+
+
+def test_search_shows_the_shelters_location_at_the_top(client, feed):
+    feed.get(API_URL, json=[feed_row()])
+
+    page = search(client)
+
+    location = page[page.index('id="shelter-location"') :]
+    assert page.index('id="shelter-location"') < page.index('data-animal-id="')
+    assert "Montgomery County Animal Services and Adoption Center" in location
+    assert "7315 Muncaster Mill Road, Derwood, MD 20855" in location
+    assert "240-773-5900" in location
+    assert "adopt-pet/how-adopt" in location
+
+
+def test_the_shelters_location_shows_even_when_the_feed_fails(client, feed):
+    feed.get(API_URL, status=500)
+
+    page = search(client)
+
+    assert 'id="shelter-location"' in page
+    assert "7315 Muncaster Mill Road" in page

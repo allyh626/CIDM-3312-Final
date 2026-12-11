@@ -28,6 +28,52 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 3 Implemented: Cat Detail Page and Accounts
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase three`
+2. yes those are good behaviors
+3. yes go ahead
+4. yes move on to behavior two
+5. yes you can now make it pass
+6. yes move on to behavior three
+7. yes go ahead and make it pass
+8. yes go ahead with the rest of phase three
+9. okay ive verified the phase in the browser, I would like for the location for adoption to be displayed at the top of the menu by adoptable cats since all of these animals are at the saem shelter
+10. could you update prompts.md and commit and push pahse three
+
+### Summary
+- **Outcome:**
+  - Three behaviors were built test-first, each approved at RED and GREEN:
+    1. An unlisted animal ID shows "This cat is no longer listed at the shelter. It may have been adopted." with a Search link, no 24Petconnect link, and status 404.
+    2. Signing up signs the user in right away.
+    3. "Sign in to save" returns the visitor to the same cat after signing in.
+  - The cat detail page at `/cats/<animal_id>/` shows:
+    - the photo with the placeholder fallback
+    - age, age group, sex, breed and coat, color, and arrival date
+    - a "View at shelter" 24Petconnect link
+    - a shelter box (name, address, phone, How-to-Adopt link) from the new `cats/shelter.py`
+    - a plain-language message when the feed fails
+  - Search cards link to each cat's page.
+  - Accounts:
+    - Sign-up through `accounts`. It honours a `next` address, and only if it stays on this site.
+    - Sign-in and sign-out through Django's `LoginView` and `LogoutView`. Sign-out is a POST form.
+    - The nav shows "Signed in as …" or Sign in / Sign up.
+    - A shared `templates/_form_fields.html` shows each field's errors.
+  - Added after the browser check: a strip under the "Adoptable cats" heading on Search with the shelter's name, address, phone and How-to-Adopt link. It shows even when the feed is down.
+  - 184 tests pass and ruff is clean.
+- **Deviations:**
+  - The user asked for the shelter location at the top of Search after verifying the phase. I read "top of the menu by adoptable cats" as under the Search heading, not the nav bar, and said so.
+  - I chose a 404 status for the "no longer listed" page and flagged it at the RED step. The user kept it.
+- **Sideways:**
+  - The sign-up test's first draft loaded Search, which would have called the real feed. I changed it to the sign-up page before showing it.
+  - Behavior 3 first errored because the `feed` fixture lived in `cats/tests/conftest.py`. The cache and feed fixtures moved to a root `conftest.py`.
+  - A template-editing script read files with the Windows default encoding, so the `·` didn't match and nothing was written. It was re-run with UTF-8.
+  - The code review found two real bugs, both fixed with tests:
+    - A feed row with a `/` in its animal ID would have crashed Search (NoReverseMatch). `map_row` now skips IDs that aren't letters, digits, `-` or `_`. All 44 live rows still map.
+    - Including all of `django.contrib.auth.urls` turned on password-reset pages, which are out of scope and would crash without email. Only login and logout are routed now.
+  - In the manual curl check, sign-in seemed to ignore `next`. The cause was Git Bash rewriting `/cats/...` into a Windows path in curl's arguments, not the app. With `MSYS_NO_PATHCONV=1` the redirect worked. The two throwaway accounts were deleted.
+
 ## 2026-12-10 — Phase 2 Implemented: Search Filters, Sorting and Paging
 
 ### Prompts

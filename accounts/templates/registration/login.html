@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto card bg-base-100 shadow-sm">
+  <form method="post" action="{% url 'login' %}" class="card-body gap-4" id="login-form">
+    {% csrf_token %}
+    <h1 class="text-2xl font-bold">Sign in</h1>
+    {% if next %}
+      <p class="text-sm text-base-content/70">Sign in to save cats and keep notes.</p>
+    {% endif %}
+    {% include "_form_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary">Sign in</button>
+    <p class="text-sm">New here?
+      <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="link">Create an account</a></p>
+  </form>
+</div>
+{% endblock %}

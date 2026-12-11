@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+SAFE_ANIMAL_ID = re.compile(r"[A-Za-z0-9_-]+")
+
 LISTING_URL = "https://24petconnect.com/MontgomeryCountyAdoptablePets/Details/MONT/{animal_id}"
 
 AGE_GROUPS = {
@@ -135,7 +137,7 @@ def arrival_date(indate):
 
 
 def map_row(row):
-    """A ListedCat for one feed row, or None when the row has no animal ID.
+    """A ListedCat for one feed row, or None when the row has no usable animal ID.
 
     The feed's 'crossing' column (where a stray was found) is never read.
     """
@@ -152,7 +154,8 @@ def map_row(row):
         return ""
 
     animal_id = text("animalid")
-    if not animal_id:
+    # The ID goes in the cat page's address, so it must be safe there (real ones are like A542376).
+    if not SAFE_ANIMAL_ID.fullmatch(animal_id):
         return None
     breed_code = text("breed").upper()
     sex_code = text("sex").upper()
