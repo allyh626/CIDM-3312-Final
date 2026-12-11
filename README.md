@@ -56,8 +56,8 @@ The browsable API starts at `/api/`.
 - `GET /api/cats/<animal_id>/` returns one listed cat, or a 404 when it isn't listed.
 - When the county feed is down, both return a 503 with a plain-language `detail`.
 
-The rest needs a signed-in session (sign in on the site, or with "Log in" on the browsable
-API). Writes need the `X-CSRFToken` header, which the browsable API sends for you. Another
+The rest needs a signed-in session: sign in on the site's sign-in page, then open `/api/` in
+the same browser. Writes need the `X-CSRFToken` header, which the browsable API sends for you. Another
 user's records return 404. Lists show 10 per page; a bad page number gives the nearest page.
 
 - `/api/saved-cats/`
@@ -79,9 +79,11 @@ user's records return 404. Lists show 10 per page; a bad page number gives the n
   `PUT` with `name`) and delete. A name you already use, ignoring case, is a 400 on `name`.
   Deleting a collection keeps its cats saved.
 
-## Deploy (Render + Neon)
+## Deploy (optional: Render + Neon)
 
-The site runs on a Render free web service with a Neon Free Postgres database.
+The site is meant to be run locally (see "Run it locally"); this section is only needed to
+put it on the public internet. It would run on a Render free web service with a Neon Free
+Postgres database.
 Render's free disk is wiped on every restart, so the data lives in Neon.
 
 1. **Neon:** create a free project in the region nearest your Render region (for example

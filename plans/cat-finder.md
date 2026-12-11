@@ -36,6 +36,7 @@ Durable decisions that apply across all phases:
   - Saved-cat sorts are Date saved (newest, the default), Date saved (oldest), Name A–Z, and Arrived at shelter (newest).
   - "Sign in to save" returns to the same cat after sign-in.
   - The API includes the single-cat read.
+- **Running it**: the instructor runs the app locally from the GitHub repository with SQLite. Public hosting on Render with Neon was dropped after Phase 9 was built; the deploy files were kept for a later deploy.
 - **Testing**: pytest and pytest-django. `responses` fakes every feed call, and tests never call the real feed.
 
 ---
@@ -265,7 +266,7 @@ Add Django REST Framework. `/api/cats/` is public and read-only, with the same f
 
 ---
 
-## Phase 9: Saved-cat and collection API, and deployment
+## Phase 9: Saved-cat and collection API, and deployment (hosting dropped)
 
 **User stories**: 60, 61, 62, 63, 64, 65
 
@@ -282,21 +283,24 @@ Add Django REST Framework. `/api/cats/` is public and read-only, with the same f
 - `/api/collections/`: list, create, read, rename and delete.
 - Validation returns field-level 400s for a duplicate save, a cat that is no longer listed, and a duplicate collection name. Feed failures return 503.
 
-**Deployment:**
+**Deployment** (prepared, but not carried out: see the note under the acceptance criteria):
 
 - Neon Postgres through `DATABASE_URL`, using the pooled connection with SSL required.
 - A Render free web service with static files served and production settings.
-- The instructor can sign in with a normal account and exercise every endpoint through the browsable API.
+- The instructor can sign in with a normal account and exercise every endpoint through the browsable API (now on their own machine).
 
 ### Acceptance criteria
 
-- [ ] Every saved-cat and collection endpoint requires sign-in, and another user's records return 404.
-- [ ] Creating a saved cat needs only `animal_id`. The server fills in the snapshot from the feed.
-- [ ] A duplicate save, or a cat that is no longer listed, gives a 400 on `animal_id` with a plain message.
-- [ ] A duplicate collection name, ignoring case, gives a 400 on `name`.
-- [ ] A partial update changes only the fields sent, and the note-edited time changes only when the note changes.
-- [ ] Reading a saved cat runs the automatic check, and a feed failure gives a 503 `detail`.
-- [ ] Writes without the CSRF header are rejected.
-- [ ] The deployed site runs on Render with Neon, and data survives a restart.
-- [ ] On the deployed site, Search, saving, collections and the browsable API all work for a normal account.
-- [ ] The README documents the environment variables and deploy steps.
+- [x] Every saved-cat and collection endpoint requires sign-in, and another user's records return 404.
+- [x] Creating a saved cat needs only `animal_id`. The server fills in the snapshot from the feed.
+- [x] A duplicate save, or a cat that is no longer listed, gives a 400 on `animal_id` with a plain message.
+- [x] A duplicate collection name, ignoring case, gives a 400 on `name`.
+- [x] A partial update changes only the fields sent, and the note-edited time changes only when the note changes.
+- [x] Reading a saved cat runs the automatic check, and a feed failure gives a 503 `detail`.
+- [x] Writes without the CSRF header are rejected.
+- [ ] ~~The deployed site runs on Render with Neon, and data survives a restart.~~ Dropped.
+- [ ] ~~On the deployed site, Search, saving, collections and the browsable API all work for a normal account.~~ Dropped.
+- [x] The README documents the environment variables and deploy steps.
+- [x] A fresh clone of the repository runs locally: `uv sync`, `migrate` and the full test suite pass (replaces the two dropped items).
+
+**Hosting dropped (2026-12-11):** the instructor runs the app from the GitHub repository, so no Render or Neon accounts are needed. The deploy files and README steps were kept in case the site is deployed later.

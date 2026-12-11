@@ -29,7 +29,7 @@ Cat Finder is a Django web app built on the county's public "Adoptable Pets" ope
 5. **Errors are explained in plain language.** If the shelter's feed is down, Search says so clearly and saved cats still show their stored details.
 6. **A JSON API** lets a signed-in user manage their saved cats and collections, and lets anyone search the cats, using the same rules as the pages.
 
-The site is deployed publicly so the instructor can use both the pages and the API.
+The instructor runs the site from the GitHub repository on their own machine, and can use both the pages and the API there.
 
 ## User Stories
 
@@ -126,7 +126,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
 62. As an API client, I want to read, update (note and collections) and delete my saved cats, so that I can manage them without the pages.
 63. As an API client, I want to create, read, rename and delete my collections, so that I can organize cats through the API.
 64. As an API client, I want a 503 response with a readable "detail" message when the shelter's feed is down, and validation errors that name the invalid field (for example a cat that's already saved or no longer listed), so that I can handle failures.
-65. As the instructor, I want to use the deployed site's browsable API with a normal account, so that I can test every endpoint.
+65. As the instructor, I want to run the site from the repository and use its browsable API with a normal account, so that I can test every endpoint.
 
 ### Data source terms
 
@@ -144,8 +144,8 @@ The site is deployed publicly so the instructor can use both the pages and the A
   - Dates are stored in UTC and shown in US Central time.
   - pytest + pytest-django, with `responses` faking every call to the county feed. Tests never call the real feed.
   - Ruff for linting and formatting (rules E, F, I, B, UP, DJ; line length 100).
-- **Database:** SQLite locally and Neon Free Postgres when deployed. The choice comes from a `DATABASE_URL` setting: blank means SQLite. This adds a URL-parsing package and a Postgres driver. The models use nothing that only works in one database.
-- **Hosting:** a Render free web service with the Neon database, reached through Neon's pooled connection with SSL required.
+- **Database:** SQLite. A `DATABASE_URL` setting can point at Postgres instead (blank means SQLite), which adds a URL-parsing package and a Postgres driver. The models use nothing that only works in one database.
+- **Running it:** the instructor clones the repository and runs it locally, following the README. Public hosting was dropped (see Further Notes). The optional Render and Neon setup stays in the repository for a later deploy.
 
 ### Architecture
 
@@ -304,6 +304,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
 - Token or API-key authentication for the API. Session login only.
 - Password reset, email verification and social login.
 - Sharing collections between users.
+- Public hosting. The site is run locally from the repository.
 
 ## Further Notes
 
@@ -315,7 +316,7 @@ The site is deployed publicly so the instructor can use both the pages and the A
   - Render's shared outgoing IP may hit the anonymous rate limit. Creating a free app token fixes this.
   - Exact shelter hours weren't found, so the site doesn't show them.
 - **Disclaimer:** the prototype footer shortens the disclaimer with "…". The full text must be copied from the county's Terms of Use before launch.
-- **Render:** the free disk is wiped on restart, which is why production uses Neon. The free service also sleeps when idle, so the first visit after a quiet period is slow.
+- **Hosting dropped (2026-12-11):** the first design deployed the site on a Render free web service with Neon Free Postgres, so the instructor could use it by link. After Phase 9 was built, it was decided that the instructor runs the app from the GitHub repository instead, so no hosting accounts are needed. A fresh clone was checked: `uv sync`, `migrate` and the full test suite all work. The Render and Neon files (`render.yaml`, `requirements.txt`, `.python-version` and the production settings) were kept, so the site can still be deployed later. Render's free disk is wiped on restart, which is why a deploy would use Neon.
 - **Filled in for this PRD, not decided in the interviews:**
   - The status filter defaulting to all, and date saved (newest first) as the default sort. Any other saved-cat sort options still need choosing.
   - 10 per page for saved cats, the "Sign in to save" return-to-page behaviour, and the optional single-cat API read.
