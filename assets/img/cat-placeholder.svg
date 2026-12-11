@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Photo not available">
+  <rect width="400" height="300" fill="#f3f0ea"/>
+  <g fill="#c9bfae">
+    <path d="M150 120 L165 75 L190 110 Z"/>
+    <path d="M250 120 L235 75 L210 110 Z"/>
+    <ellipse cx="200" cy="140" rx="58" ry="48"/>
+    <ellipse cx="200" cy="225" rx="75" ry="50"/>
+  </g>
+  <g fill="#f3f0ea">
+    <circle cx="180" cy="135" r="6"/>
+    <circle cx="220" cy="135" r="6"/>
+  </g>
+  <text x="200" y="285" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#8a7f6e">Photo not available</text>
+</svg>

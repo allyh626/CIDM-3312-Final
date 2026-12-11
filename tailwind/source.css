@@ -1,0 +1,10 @@
+/* Tailwind CSS v4 + daisyUI 5, built with the standalone CLI (pytailwindcss).
+   Build:  uv run tailwindcss -i tailwind/source.css -o assets/css/site.css --minify
+   daisyui.mjs and daisyui-theme.mjs are the daisyUI 5.8.3 release bundles. */
+@import "tailwindcss" source(none);
+@source "../templates";
+@source "../cats/templates";
+@source "../accounts/templates";
+@plugin "./daisyui.mjs" {
+  themes: light --default;
+}

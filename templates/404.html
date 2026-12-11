@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto text-center py-16 space-y-4">
+  <h1 class="text-3xl font-bold">We couldn't find that page</h1>
+  <p>The link may be mistyped, or the page may have moved.</p>
+  <a href="{% url 'cats:search' %}" class="btn btn-primary">Search adoptable cats</a>
+</div>
+{% endblock %}

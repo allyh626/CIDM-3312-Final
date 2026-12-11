@@ -3,6 +3,34 @@ name = "cidm-3312-final"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
+    "dj-database-url>=3.1.2",
+    "django>=6.1",
+    "psycopg[binary]>=3.3.10",
     "python-dotenv>=1.2.4",
     "requests>=2.34.2",
 ]
+
+[dependency-groups]
+dev = [
+    "pytailwindcss>=0.4.2",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "responses>=0.26.3",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.test_settings"
+testpaths = ["cats", "accounts", "tests"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*/migrations/*", "docs", "prd", "plans", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+# The standalone API-check console script predates the app; its long message strings are kept.
+"scripts/check_api.py" = ["E501"]

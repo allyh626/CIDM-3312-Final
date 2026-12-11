@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Search adoptable cats{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-3xl font-bold">Adoptable cats</h1>
+  <p class="text-base-content/70">
+    Every cat listed for adoption at the Montgomery County Animal Services and Adoption Center
+    in Derwood, MD.
+  </p>
+</div>
+
+{% if feed_error %}
+  <div role="alert" class="alert alert-warning" id="feed-error">
+    <span>{{ feed_error }}</span>
+  </div>
+{% elif not cats %}
+  <div role="status" class="alert">
+    <span>The shelter has no cats listed right now. Please check back later.</span>
+  </div>
+{% else %}
+  <p class="mb-4 text-sm text-base-content/70">{{ cats|length }} cat{{ cats|length|pluralize }} listed, newest arrivals first.</p>
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {% for cat in cats %}
+      <li class="card bg-base-100 shadow-sm" data-animal-id="{{ cat.animal_id }}">
+        <figure class="aspect-[4/3] bg-base-300">
+          <img src="{% if cat.photo_url %}{{ cat.photo_url }}{% else %}{% static 'img/cat-placeholder.svg' %}{% endif %}"
+               alt="Photo of {{ cat.name }}"
+               loading="lazy"
+               class="w-full h-full object-cover"
+               onerror="this.onerror=null;this.src='{% static 'img/cat-placeholder.svg' %}';">
+        </figure>
+        <div class="card-body p-4 gap-1">
+          <h2 class="card-title">{{ cat.name }}</h2>
+          <p class="text-sm">{{ cat.age_text|capfirst }} · {{ cat.sex_label }}</p>
+          <p class="text-sm text-base-content/70">{{ cat.coat|default:cat.breed }} · {{ cat.color }}</p>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

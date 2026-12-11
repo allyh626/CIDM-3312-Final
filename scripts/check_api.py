@@ -34,8 +34,18 @@ SHELTER = (
 SEX_CODES = {"female": ["F", "S"], "male": ["M", "N"]}
 COAT_CODES = {"shorthair": "DOMESTIC SH", "medium": "DOMESTIC MH", "longhair": "DOMESTIC LH"}
 AGE_GROUPS = ["kitten", "young", "adult", "senior"]
-BREED_LABELS = {"DOMESTIC SH": "Domestic Shorthair", "DOMESTIC MH": "Domestic Medium Hair", "DOMESTIC LH": "Domestic Longhair"}
-SEX_LABELS = {"M": "Male", "N": "Male (neutered)", "F": "Female", "S": "Female (spayed)", "U": "Unknown"}
+BREED_LABELS = {
+    "DOMESTIC SH": "Domestic Shorthair",
+    "DOMESTIC MH": "Domestic Medium Hair",
+    "DOMESTIC LH": "Domestic Longhair",
+}
+SEX_LABELS = {
+    "M": "Male",
+    "N": "Male (neutered)",
+    "F": "Female",
+    "S": "Female (spayed)",
+    "U": "Unknown",
+}
 
 
 class ApiError(Exception):
@@ -94,12 +104,17 @@ def describe_error(response):
     except ValueError:
         api_message = ""
     if status == 403:
-        return "Your app token was rejected. Check SOCRATA_APP_TOKEN, or remove it to run without one."
+        return (
+            "Your app token was rejected. Check SOCRATA_APP_TOKEN, or remove it to run without one."
+        )
     if status == 429:
         return "The listing service is busy right now. Wait a minute and try again."
     if status == 400:
         detail = f" The API said: {api_message}" if api_message else ""
-        return "The script sent a request the API didn't understand (this is a bug in the script)." + detail
+        return (
+            "The script sent a request the API didn't understand (this is a bug in the script)."
+            + detail
+        )
     if status == 404:
         return "The adoptable pets list wasn't found. The county may have moved or renamed it."
     return f"The listing service isn't available right now (HTTP {status}). Try again later."
@@ -127,17 +142,25 @@ def fetch_cats(sex=None, coat=None, token=None):
     if token:
         headers["X-App-Token"] = token
     try:
-        response = requests.get(API_URL, params=build_query(sex, coat), headers=headers, timeout=TIMEOUT_SECONDS)
+        response = requests.get(
+            API_URL, params=build_query(sex, coat), headers=headers, timeout=TIMEOUT_SECONDS
+        )
     except requests.Timeout:
-        raise ApiError("The shelter's listing service took too long to answer. Try again in a minute.") from None
+        raise ApiError(
+            "The shelter's listing service took too long to answer. Try again in a minute."
+        ) from None
     except requests.ConnectionError:
-        raise ApiError("Couldn't reach the shelter's listing service. Check your internet connection and try again.") from None
+        raise ApiError(
+            "Couldn't reach the shelter's listing service. Check your internet connection and try again."
+        ) from None
     if not response.ok:
         raise ApiError(describe_error(response))
     try:
         rows = response.json()
     except ValueError:
-        raise ApiError("The listing service sent back something unexpected. Try again later.") from None
+        raise ApiError(
+            "The listing service sent back something unexpected. Try again later."
+        ) from None
     if not isinstance(rows, list):
         raise ApiError("The listing service sent back something unexpected. Try again later.")
     return rows
@@ -156,7 +179,9 @@ def filter_by_age(rows, group=None):
 def ask(question, choices):
     """Ask until the answer is one of the choices; Enter means 'any' (None)."""
     while True:
-        answer = input(f"{question} ({', '.join(choices)}, or press Enter for any): ").strip().lower()
+        answer = (
+            input(f"{question} ({', '.join(choices)}, or press Enter for any): ").strip().lower()
+        )
         if not answer:
             return None
         if answer in choices:
@@ -191,7 +216,7 @@ def main():
         group = ask("Age group", AGE_GROUPS)
         sex = ask("Sex", list(SEX_CODES))
         coat = ask("Coat", list(COAT_CODES))
-    except (KeyboardInterrupt, EOFError):
+    except KeyboardInterrupt, EOFError:
         print("\nCancelled.")
         return 1
 
@@ -207,12 +232,17 @@ def main():
     cats = filter_by_age(rows, group)
     if not cats:
         if not rows and not sex and not coat:
-            print("The API is working, but the shelter has no cats listed right now. Check back later.")
+            print(
+                "The API is working, but the shelter has no cats listed right now. Check back later."
+            )
         else:
             print("The API is working, but no cats match those choices. Try 'any' for one of them.")
         return 0
 
-    print(("1 cat matches." if len(cats) == 1 else f"{len(cats)} cats match.") + " Newest arrivals first.\n")
+    print(
+        ("1 cat matches." if len(cats) == 1 else f"{len(cats)} cats match.")
+        + " Newest arrivals first.\n"
+    )
     for row in cats[:MAX_SHOWN]:
         print(format_cat(row) + "\n")
     if len(cats) > MAX_SHOWN:

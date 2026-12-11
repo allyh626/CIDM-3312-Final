@@ -28,6 +28,41 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-10 — Phase 1 Implemented: Project Skeleton and Public Search
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase one`
+2. yes those are good behaviors
+3. yes make it pass
+4. yes you can move onto the next behavior for tdd
+5. yes make it pass
+6. yes move onto the next behavior
+7. yes make it pass
+8. yes go ahead with the rest of phase one
+
+### Summary
+- **Outcome:** Phase 1 of `plans/cat-finder.md` is built. The Django project (`config`) has two apps, `accounts` (empty until Phase 3) and `cats`:
+  - Settings come from `.env`. Startup stops with a clear error when `DJANGO_SECRET_KEY` is blank, `DEBUG` is off unless turned on, and a blank `DATABASE_URL` means SQLite.
+  - `cats/feed.py` is the one client for the county feed. It uses SODA 2.1 with a 10-second timeout and a generic User-Agent, sends the app token only when `SOCRATA_APP_TOKEN` is set, keeps the cat list in Django's cache for 10 minutes, and gives a plain-language message for every failure. A 400 or 403 is also logged.
+  - `cats/mapping.py` turns a feed row into display values: name, age (with months and age group), sex, breed and coat, readable color, color families, the HTTPS PetHarbor photo, the 24Petconnect link and the arrival date. The stray `crossing` location is never read.
+  - `/` shows every cat as a photo card. Photos lazy-load and fall back to a local placeholder.
+  - Tailwind v4.3.5 and daisyUI 5.8.3 are built with pytailwindcss into a committed `assets/css/site.css`.
+  - Every page footer shows the county's full disclaimer, copied word for word from the portal's Terms of Use (including its own spelling "WEBISTE").
+  - There are custom 404 and 500 pages, and the README covers local setup.
+  - 97 tests pass with the feed always faked, and Ruff passes.
+- **TDD:** three behaviors were built test-first, each approved at RED and again at GREEN:
+  1. the color-family keyword map, tested with all 19 color values in the live feed
+  2. the plain-language messages for each feed failure, shown on Search
+  3. the 10-minute cache, tested with a fake clock
+- **Deviations:** None from the user. The user approved every step as proposed. Choices fixed by the color test: any tabby also counts as Brown/Tabby, cream counts as Orange, and flame point counts as Point only.
+- **Sideways:**
+  - The web-fetch agent would only paraphrase the county disclaimer, so the Terms of Use page was downloaded with curl and the text copied exactly.
+  - Ruff's formatter also changed a Python example inside `docs/research/free-postgres-hosting.md`. That change was undone, and Markdown files are now excluded from Ruff.
+  - The existing `scripts/check_api.py` failed Ruff's line-length rule. It was reformatted and given a line-length exception.
+  - Code review found that one malformed feed row (for example a number where text belongs) would crash Search with a 500. It was fixed with a test. The review also found that static files aren't served with `DEBUG` off; that is left for Phase 9 (deployment), as the plan says.
+  - This repo is a member of the parent `CIDM3312` uv workspace, so `uv.lock` is written outside the repo. Deployment (Phase 9) will need a lock file inside this repo.
+  - Names are title-cased as the PRD says, so a name like "KJ" shows as "Kj".
+
 ## 2026-12-10 — Implementation Plan Written for Cat Finder
 
 ### Prompts

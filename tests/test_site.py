@@ -1,0 +1,91 @@
+"""Site-wide behaviour: settings, the required disclaimer, and friendly error pages."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import responses
+from django.test import RequestFactory
+from django.views.defaults import server_error
+
+from cats.feed import API_URL
+
+ROOT = Path(__file__).resolve().parent.parent
+
+DISCLAIMER = (
+    "The data made available here has been modified for use from its original source, which is "
+    'Montgomery County, Maryland ("the County"). THE COUNTY MAKES NO REPRESENTATIONS OR '
+    "WARRANTIES AS TO THE COMPLETENESS, ACCURACY, OR TIMELINESS OF ANY DATA. THE COUNTY "
+    "EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED "
+    "WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE. THE COUNTY MAKES NO "
+    "REPRESENTATION OR WARRANTY AS TO THE WEBISTE OR APPLICATION USING DATA DRAWN FROM "
+    "DATA.MONTGOMERYCOUNTYMD.GOV OR FOR THE USEFULNESS OR INTEGRITY OF THE WEB SITE OR "
+    "APPLICATION. The data is subject to change and possible deletion, temporarily or "
+    "permanently. It is understood that the information contained in the web feed is being used "
+    "at one's own risk."
+)
+
+
+def test_startup_fails_with_a_clear_error_when_the_secret_key_is_missing():
+    env = {**os.environ, "DJANGO_SECRET_KEY": "", "DJANGO_SETTINGS_MODULE": "config.settings"}
+    result = subprocess.run(
+        [sys.executable, "-c", "import django; django.setup()"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert result.returncode != 0
+    assert "DJANGO_SECRET_KEY is not set" in result.stderr
+
+
+def test_env_example_lists_every_setting_with_blank_values():
+    lines = [
+        line
+        for line in (ROOT / ".env.example").read_text().splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    names = {line.split("=", 1)[0] for line in lines}
+
+    assert {"DJANGO_SECRET_KEY", "DJANGO_DEBUG", "DATABASE_URL", "SOCRATA_APP_TOKEN"} <= names
+    assert all(line.split("=", 1)[1] == "" for line in lines)
+
+
+def test_debug_is_off_unless_turned_on(settings):
+    assert settings.DEBUG is False
+
+
+@responses.activate
+def test_the_search_page_footer_has_the_full_county_disclaimer(client):
+    responses.get(API_URL, json=[])
+    assert DISCLAIMER in client.get("/").content.decode()
+
+
+@responses.activate
+def test_the_disclaimer_is_shown_even_when_the_feed_fails(client):
+    responses.get(API_URL, status=500)
+    assert DISCLAIMER in client.get("/").content.decode()
+
+
+def test_an_unknown_page_gets_the_friendly_404_with_the_disclaimer(client):
+    response = client.get("/no-such-page/")
+
+    assert response.status_code == 404
+    page = response.content.decode()
+    assert "We couldn" in page and "find that page" in page
+    assert DISCLAIMER in page
+
+
+@pytest.mark.django_db
+def test_the_500_page_is_friendly_and_has_the_disclaimer():
+    response = server_error(RequestFactory().get("/"))
+
+    assert response.status_code == 500
+    page = response.content.decode()
+    assert "Something went wrong on our end" in page
+    assert DISCLAIMER in page
+    assert "Traceback" not in page

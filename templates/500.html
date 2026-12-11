@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto text-center py-16 space-y-4">
+  <h1 class="text-3xl font-bold">Something went wrong on our end</h1>
+  <p>Sorry about that. Please try again in a few minutes.</p>
+  <a href="{% url 'cats:search' %}" class="btn btn-primary">Back to Search</a>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cat Finder{% endblock %} · Cat Finder</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="min-h-screen flex flex-col bg-base-200">
+  <header class="navbar bg-base-100 shadow-sm px-4">
+    <div class="flex-1">
+      <a href="{% url 'cats:search' %}" class="text-xl font-bold">Cat Finder</a>
+    </div>
+    <nav class="flex gap-2">
+      <a href="{% url 'cats:search' %}" class="btn btn-ghost btn-sm">Search</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto p-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-base-100 border-t border-base-300 text-sm text-base-content/70 p-6">
+    <div class="max-w-6xl mx-auto space-y-3">
+      <p>
+        Cat Finder is an independent student project. Cat listings come from Montgomery County,
+        Maryland's public "Adoptable Pets" open data. The site is not run, sponsored or endorsed
+        by Montgomery County or its Animal Services and Adoption Center.
+      </p>
+      {# Required by the data.montgomerycountymd.gov Terms of Use, section 5. Quoted exactly, including the county's own spelling. #}
+      <blockquote id="county-disclaimer" class="border-l-4 border-base-300 pl-3 text-xs">"The data made available here has been modified for use from its original source, which is Montgomery County, Maryland ("the County"). THE COUNTY MAKES NO REPRESENTATIONS OR WARRANTIES AS TO THE COMPLETENESS, ACCURACY, OR TIMELINESS OF ANY DATA. THE COUNTY EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE. THE COUNTY MAKES NO REPRESENTATION OR WARRANTY AS TO THE WEBISTE OR APPLICATION USING DATA DRAWN FROM DATA.MONTGOMERYCOUNTYMD.GOV OR FOR THE USEFULNESS OR INTEGRITY OF THE WEB SITE OR APPLICATION. The data is subject to change and possible deletion, temporarily or permanently. It is understood that the information contained in the web feed is being used at one's own risk."</blockquote>
+    </div>
+  </footer>
+</body>
+</html>
