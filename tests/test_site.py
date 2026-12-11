@@ -44,6 +44,47 @@ def test_startup_fails_with_a_clear_error_when_the_secret_key_is_missing():
     assert "DJANGO_SECRET_KEY is not set" in result.stderr
 
 
+def test_production_settings_come_from_the_environment():
+    """On Render: Neon's pooled Postgres with SSL, Render's host name, and HTTPS-only cookies."""
+    env = {
+        **os.environ,
+        "DJANGO_SETTINGS_MODULE": "config.settings",
+        "DJANGO_SECRET_KEY": "x" * 50,
+        "DJANGO_DEBUG": "",
+        "DJANGO_HTTPS": "true",
+        "RENDER_EXTERNAL_HOSTNAME": "cat-finder.onrender.com",
+        "DATABASE_URL": "postgresql://u:p@ep-cat-pooler.us-east-2.aws.neon.tech/neondb",
+    }
+    script = (
+        "import django; django.setup(); from django.conf import settings as s; "
+        "db = s.DATABASES['default']; "
+        "print(db['ENGINE'], db['OPTIONS'].get('sslmode'), db['DISABLE_SERVER_SIDE_CURSORS'], "
+        "s.ALLOWED_HOSTS, s.CSRF_TRUSTED_ORIGINS, s.SESSION_COOKIE_SECURE, "
+        "s.CSRF_COOKIE_SECURE, s.SECURE_SSL_REDIRECT, s.DEBUG)"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == [
+        "django.db.backends.postgresql",
+        "require",
+        "True",
+        "['cat-finder.onrender.com']",
+        "['https://cat-finder.onrender.com']",
+        "True",
+        "True",
+        "True",
+        "False",
+    ]
+
+
 def test_env_example_lists_every_setting_with_blank_values():
     lines = [
         line

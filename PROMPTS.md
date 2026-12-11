@@ -28,6 +28,26 @@ Each entry has this shape:
     - **Deviations:** recommendations overridden, follow-up questions asked
     - **Sideways:** failures, wrong turns, and how they were caught
 
+## 2026-12-11 — Phase 9 Implemented: Saved-Cat and Collection API, and Deployment
+
+### Prompts
+1. `/implement @prd/cat-finder.md @plans/cat-finder.md implement phase nine`
+2. yes those are good
+3. yes
+4. yes move on to behavior 2
+5. yes make it pass
+6. yes move on to behavior 3
+7. yes make it pass, and that list approach is fine
+8. yes update prompts md please
+
+### Summary
+- **Outcome:** `/api/saved-cats/` and `/api/collections/` were added, session-only and scoped to the user, so another user's records return 404 and visitors get 403. Saved cats are created from `animal_id` alone (plus optional `note` and `collections`) through the shared `save_cat`, so the server fills in the snapshot from the feed. A duplicate save or a cat that is no longer listed is a 400 on `animal_id`. `PATCH` changes only the fields sent, and `note_edited` moves only when the note's text changes; `PUT` is not offered and an `animal_id` in a PATCH is ignored. Reading one saved cat runs the automatic check and is a 503 when the feed is down. The list runs the check too, filters by `status` and `collection`, sorts like the pages, and shows 10 per page with clamping. Collections support create, read, rename and delete, and a duplicate name (ignoring case) is a 400 on `name`. Writes without the CSRF header are refused. Three behaviors were built test-first (create by animal ID with field-level 400s, partial update and the note date, check on read with a 503), followed by 18 regular tests. Deployment files: production settings (Render's host name trusted automatically; `DJANGO_HTTPS` for HTTPS-only cookies, an HTTPS redirect and a one-hour HSTS; server-side cursors off for Neon's pooled connection), `render.yaml`, a pinned `requirements.txt`, `.python-version`, gunicorn, and README sections for the API and deploy steps. The full suite is 326 tests, ruff passes, and every endpoint was tried with curl against the real feed. The actual Render and Neon deploy is left for the user to do, so the last three acceptance criteria (running on Render with Neon, data surviving a restart, and checking the deployed site) still need checking.
+- **Deviations:** None; every proposed behavior and test was approved as written. One open question was settled when asked: the saved-cat list also runs the check, and when the feed is down it still returns the stored details with `check_failed: true` instead of a 503 (story 57). Decisions made without asking: `requirements.txt` is exported from the parent workspace's `uv.lock`, because Render can't see a lock file outside the repo; HSTS is kept at one hour without subdomains or preload, so two `check --deploy` warnings remain on purpose.
+- **Sideways:**
+  - Two new tests were wrong on the first run. The paging test compared whole results, but `last_checked` changes on every list read; it now compares animal IDs. The CSRF test expected a JSON GET to set the CSRF cookie; it now gets the cookie from the sign-in page.
+  - The first README draft said to create an admin account with Render's shell, which free services don't have; it now says to run `createsuperuser` locally against the Neon URL.
+  - The code review found that a PATCH could give a raw 500 if a chosen collection was deleted in another tab mid-request. The update now locks the collections like `save_cat` and returns a 400 on `collections`. A regression test covers it and was shown to fail with the original `IntegrityError` without the fix.
+
 ## 2026-12-10 — Phase 8 Implemented: Public Cat API
 
 ### Prompts

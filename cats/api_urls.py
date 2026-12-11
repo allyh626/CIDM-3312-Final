@@ -17,5 +17,7 @@ class Router(routers.DefaultRouter):
 
 router = Router()
 router.register("cats", api.CatViewSet, basename="cat")
+router.register("saved-cats", api.SavedCatViewSet, basename="saved-cat")
+router.register("collections", api.CollectionViewSet, basename="collection")
 
 urlpatterns = router.urls

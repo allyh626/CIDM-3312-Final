@@ -1,0 +1,20 @@
+# Render Blueprint for Cat Finder: one free web service. The database is Neon Free Postgres,
+# so DATABASE_URL is entered by hand in the Render dashboard (sync: false keeps it out of git).
+services:
+  - type: web
+    name: cat-finder
+    runtime: python
+    plan: free
+    # Python comes from .python-version (3.14). requirements.txt is exported from uv.lock.
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --no-input
+    startCommand: gunicorn config.wsgi --workers 2 --timeout 60
+    healthCheckPath: /accounts/login/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_HTTPS
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: SOCRATA_APP_TOKEN
+        sync: false
